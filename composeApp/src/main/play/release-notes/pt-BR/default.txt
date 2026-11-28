@@ -1,1 +1,1 @@
-Partida por turnos com amigo: desafie alguem por link e cada um joga quando puder, com ate 72 horas por jogada. So Classico, casual e sem pontos. Chega aos poucos, comecando pelos testadores; ate la, nada muda no jogo.
+Preparacao interna para um novo jeito de jogar com amigos, sem mudanca no jogo por enquanto. As partidas, a loja e o ranking seguem iguais. Pequenos ajustes de estabilidade.

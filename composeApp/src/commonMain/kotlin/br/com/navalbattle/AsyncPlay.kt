@@ -332,6 +332,8 @@ class AsyncPlay(
             notice = AsyncNotice.NOT_FOUND
             return
         }
+        // leitura boa: some o "sem ligação" de uma tentativa anterior
+        if (notice == AsyncNotice.OFFLINE) notice = null
         applyView(v)
         if (v.status.isOver && v.status != AsyncStatus.CANCELLED && revealedFor != v.matchId && v.opponentName != null) {
             val rev = caller.authed { s -> cloud.rpcRows(s, "async_reveal", mapOf("p_match" to v.matchId)) }

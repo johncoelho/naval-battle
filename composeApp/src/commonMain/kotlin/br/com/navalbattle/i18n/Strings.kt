@@ -724,9 +724,9 @@ enum class K(val pt: String, val en: String, val es: String) {
     // ---------------------------------------------------------------- novidades
     RELEASE_NOTES_TITLE("Novidades", "What's new", "Novedades"),
     RN_V0490(
-        "Partida por turnos com amigo: desafie alguém por link e cada um joga quando puder, com até 72 horas por jogada. Só Clássico, casual e sem pontos. Chega aos poucos, começando pelos testadores.",
-        "Turn-based matches with a friend: challenge someone by link and each of you plays when you can, with up to 72 hours per move. Classic only, casual and with no points. Rolling out gradually, starting with testers.",
-        "Partida por turnos con un amigo: desafía a alguien por enlace y cada uno juega cuando pueda, con hasta 72 horas por jugada. Solo Clásico, casual y sin puntos. Llega poco a poco, empezando por los testers."
+        "Preparação interna para um novo jeito de jogar com amigos, sem mudança no jogo por enquanto. As partidas, a loja e o ranking seguem iguais.",
+        "Internal groundwork for a new way to play with friends, with no change to the game for now. Matches, the store and the ranking stay the same.",
+        "Preparación interna para una nueva forma de jugar con amigos, sin cambios en el juego por ahora. Las partidas, la tienda y el ranking siguen iguales."
     ),
     RN_V0480(
         "Nova Batalha do Dia: o mesmo mar para todo mundo, uma vez por dia, com o placar para compartilhar. No Perfil, você pode mostrar a bandeira do seu país aos adversários. Ao terminar sua primeira partida contra o adversário virtual, um cartão oferece revanche, convite a um amigo e o desafio de amanhã. O pedido de avaliação do jogo só vem depois de 2 vitórias seguidas ou 3 na carreira, nunca na primeira partida. A habilidade de fumaça cabe inteira na batalha em celular alto, o selo ligado/desligado dos Ajustes não quebra mais em espanhol, o aviso de nova versão fica no seu idioma e os popups não deixam o toque passar para a tela de baixo. Passamos a contar, só em totais diários e sem identificar você, quantas vezes cada ação acontece.",
@@ -1349,7 +1349,6 @@ enum class K(val pt: String, val en: String, val es: String) {
     ASYNC_KEEP("Continuar a partida", "Keep playing", "Seguir jugando"),
     ASYNC_CANCEL_INVITE("Cancelar convite", "Cancel invite", "Cancelar invitación"),
     ASYNC_BACK_LIST("Voltar às partidas", "Back to matches", "Volver a las partidas"),
-    ASYNC_REFRESH("Atualizar", "Refresh", "Actualizar"),
 
     // ---------------------------------------------------------------- adversário virtual transparente (#139)
     BOT_BADGE("Adversário virtual", "Virtual opponent", "Oponente virtual"),

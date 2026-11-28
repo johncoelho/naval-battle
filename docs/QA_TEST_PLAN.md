@@ -505,7 +505,7 @@ Entrega 1 (0.48.9): só banco e regras, nada visível; `async_enabled = 'false'`
 Entrega 2 (0.49.0): telas, links e página `j/`. Pré-requisitos: migração `async_status` aplicada (ensaio
 `supabase/tests/async_status_ensaio.sql` verde), arquivos de verificação no ar em
 `https://johncoelho.github.io/.well-known/` e `async_enabled = 'test'` só durante o teste (QA01/QA02 com `is_test = false`,
-como sempre). ASYNC-05 (avisos) e ASYNC-07 (teto de push) ficam para a entrega 3; até lá a vez do outro aparece ao abrir a
+como sempre). ASYNC-05 (avisos), ASYNC-07 (teto de push) e ASYNC-23 (Universal Link no iPhone) ficam para a entrega 3; até lá a vez do outro aparece ao abrir a
 partida, ao voltar do segundo plano e a cada 10 s com a tela aberta.
 
 | ID | P | Passos | Esperado |
@@ -533,7 +533,7 @@ partida, ao voltar do segundo plano e a cada 10 s com a tela aberta.
 | ASYNC-20 | P1 | Na batalha: tocar casa repetida, tocar fora da vez, perder a rede no tiro | Casa repetida e fora da vez não mandam nada; sem rede aparece "Sem ligação" e o tiro não some nem duplica ao voltar (o servidor aceita o mesmo número uma vez só) |
 | ASYNC-21 | P1 | QA01 cancela um convite aberto; QA02 desiste de uma partida ativa (confirmação) | Convite vai para "Encerradas · Convite cancelado"; quem desistiu vê "Você desistiu", o outro "Vitória! Fulano desistiu", com a frota do adversário revelada; sem dobrões, milhas nem pontos |
 | ASYNC-22 | P2 | Link com código inválido, link `navalbattle://j?c=` digitado no navegador, página `j/` aberta no computador | Página mostra "código inválido"; o esquema abre o app; no computador só os botões das lojas |
-| ASYNC-23 | P2 | iPhone (TestFlight): link no Notas/Mensagens e conferir `https://app-site-association.cdn-apple.com/a/v1/johncoelho.github.io` | O CDN da Apple devolve o arquivo com o app `G25AHMZJ7Y.br.com.navalbattle`; o toque abre o app direto. Se não abrir, a página mostra "Abrir no app" e o toque abre |
+| ASYNC-23 | P2 | Entrega 3. iPhone (TestFlight): link no Notas/Mensagens e conferir `https://app-site-association.cdn-apple.com/a/v1/johncoelho.github.io` | O CDN da Apple devolve o arquivo com o app `G25AHMZJ7Y.br.com.navalbattle`; o toque abre o app direto. Se não abrir, a página mostra "Abrir no app" e o toque abre |
 | ASYNC-24 | P2 | Voltar do sistema na lista, no convite pronto, na batalha e no posicionamento | Lista → Online; convite e batalha → lista; posicionamento desiste sem gravar nada |
 | ASYNC-25 | P2 | PT, EN e ES em todas as telas novas e na página `j/` (idioma do navegador) | Textos no idioma, sem chave crua nem corte |
 

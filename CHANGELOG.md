@@ -14,8 +14,9 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 App 0.49.0 (versionCode 146). Refs #140. **Sem dependência nova. Nada aparece para o jogador comum:** tudo atrás de
 `async_enabled` (segue `'false'`) e de `async_min_version` (0.49.0). **Banco antes do push:** migração `async_status`
 (só o bloco da função `async_status` de `supabase/async.sql`), com o ensaio `supabase/tests/async_status_ensaio.sql`
-verde; sem ela o app só esconde o recurso. **iPhone:** a entitlement de Associated Domains exige a capacidade ligada no
-App ID `br.com.navalbattle` antes do `ios-release` (senão o export pode falhar).
+verde; sem ela o app só esconde o recurso. **iPhone sem Universal Link nesta versão:** a entitlement de Associated
+Domains volta na entrega 3, depois de a capacidade ser ligada no App ID `br.com.navalbattle` (junto com
+`REQUIRED_ENTITLEMENTS` no `ios-release`); até lá o link abre a página `j/` e o "Abrir no app" (`navalbattle://`).
 
 ### Adicionado
 - **Telas (commonMain, design system):** em Online, "Desafiar amigo por link" (posiciona a frota antes, na tela de
@@ -31,8 +32,8 @@ App ID `br.com.navalbattle` antes do `ios-release` (senão o export pode falhar)
   `NSJSONSerialization`), para a interpretação não ficar duplicada.
 - **Links:** `DeepLinkInbox` (mesmo padrão do `PushInbox`). Android: `intent-filter` com `autoVerify` para
   `https://johncoelho.github.io/naval-battle/j` e outro para `navalbattle://j`; a `MainActivity` entrega o endereço na
-  abertura e no `onNewIntent`. iPhone: `applinks:johncoelho.github.io` em `iosApp.entitlements`, esquema `navalbattle` no
-  `Info.plist` e `.onOpenURL` / `.onContinueUserActivity` no `iOSApp.swift`. Sem conta, o código espera o login e o
+  abertura e no `onNewIntent`. iPhone: esquema `navalbattle` no `Info.plist` e `.onOpenURL` /
+  `.onContinueUserActivity` no `iOSApp.swift` (já prontos para o Universal Link da entrega 3). Sem conta, o código espera o login e o
   desafio abre sozinho depois.
 - **Site:** `site/j/index.html` lê `?c=`, mostra o código, tenta o `intent://` no Android (com volta para a Play) e
   "Abrir no app" no iPhone; botões das lojas; pt/en/es pelo idioma do navegador; prévia fixa para o WhatsApp; sem cookie
@@ -43,7 +44,7 @@ App ID `br.com.navalbattle` antes do `ios-release` (senão o export pode falhar)
 - **Banco:** `async_status(p_app_version)` em `supabase/async.sql` (liberação para a conta e a versão, sem gravar nada).
 - **Testes:** `AsyncCodecTest` (data ISO, liberação, criar/prévia/entrar, tiro, estado, lista, frota revelada, caixa do
   link) e `AsyncScreensTest` (Voltar do sistema, texto do fim, aviso de cada recusa).
-- **Docs:** HISTORY (decisões da entrega 2 e do John em 28/11), QA_TEST_PLAN (ASYNC-16 a ASYNC-25), README, MEMORY e
+- **Docs:** HISTORY (decisões da entrega 2 e do John em 28/11), QA_TEST_PLAN (ASYNC-16 a ASYNC-25; ASYNC-23 fica para a entrega 3), README, MEMORY e
   notas da Play.
 
 ---
