@@ -9,6 +9,45 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.0] — 2026-11-28 · Partida por turnos com amigo: links e telas (#140, entrega 2)
+
+App 0.49.0 (versionCode 146). Refs #140. **Sem dependência nova. Nada aparece para o jogador comum:** tudo atrás de
+`async_enabled` (segue `'false'`) e de `async_min_version` (0.49.0). **Banco antes do push:** migração `async_status`
+(só o bloco da função `async_status` de `supabase/async.sql`), com o ensaio `supabase/tests/async_status_ensaio.sql`
+verde; sem ela o app só esconde o recurso. **iPhone:** a entitlement de Associated Domains exige a capacidade ligada no
+App ID `br.com.navalbattle` antes do `ios-release` (senão o export pode falhar).
+
+### Adicionado
+- **Telas (commonMain, design system):** em Online, "Desafiar amigo por link" (posiciona a frota antes, na tela de
+  posicionamento de sempre, e abre "Convite pronto" com o código e Compartilhar link) e "Partidas por turnos" (sua vez,
+  vez do amigo, aguardando o convidado, encerradas nos últimos 7 dias, prazo restante e campo "Tenho um código de
+  partida"); popup "Fulano te desafiou (Clássico)" com Aceitar e Agora não, e os avisos de cada recusa (indisponível,
+  entrar na conta, atualizar, código errado, já tem adversário, venceu, bloqueado, limite); batalha por turnos com o mar do
+  adversário e a sua frota (`BoardView`), "Sua vez" / "Acertou! Atire de novo" / "Vez de Fulano", Desistir com
+  confirmação, Cancelar convite e a frota do adversário revelada no fim. Selo "Sua vez em N partida(s) por turnos" no
+  botão Jogar online do deque. Textos em pt/en/es.
+- **`AsyncPlay`** (estado e RPCs) e **`AsyncCodec`** (leitura das respostas e da data do Postgres, comum aos dois
+  aparelhos); **`CloudApi.rpcRows`**, uma chamada genérica de RPC que devolve linhas (Android `org.json`, iPhone
+  `NSJSONSerialization`), para a interpretação não ficar duplicada.
+- **Links:** `DeepLinkInbox` (mesmo padrão do `PushInbox`). Android: `intent-filter` com `autoVerify` para
+  `https://johncoelho.github.io/naval-battle/j` e outro para `navalbattle://j`; a `MainActivity` entrega o endereço na
+  abertura e no `onNewIntent`. iPhone: `applinks:johncoelho.github.io` em `iosApp.entitlements`, esquema `navalbattle` no
+  `Info.plist` e `.onOpenURL` / `.onContinueUserActivity` no `iOSApp.swift`. Sem conta, o código espera o login e o
+  desafio abre sozinho depois.
+- **Site:** `site/j/index.html` lê `?c=`, mostra o código, tenta o `intent://` no Android (com volta para a Play) e
+  "Abrir no app" no iPhone; botões das lojas; pt/en/es pelo idioma do navegador; prévia fixa para o WhatsApp; sem cookie
+  nem armazenamento. Política de privacidade (pt/en/es): linha da partida por turnos (30 dias depois do fim).
+- **Repo `johncoelho/johncoelho.github.io`:** `.nojekyll`, `.well-known/assetlinks.json` (chave de assinatura do app
+  da Play e chave de depuração do `-PqaSign`) e `.well-known/apple-app-site-association`
+  (`G25AHMZJ7Y.br.com.navalbattle`, caminho `/naval-battle/j/*`).
+- **Banco:** `async_status(p_app_version)` em `supabase/async.sql` (liberação para a conta e a versão, sem gravar nada).
+- **Testes:** `AsyncCodecTest` (data ISO, liberação, criar/prévia/entrar, tiro, estado, lista, frota revelada, caixa do
+  link) e `AsyncScreensTest` (Voltar do sistema, texto do fim, aviso de cada recusa).
+- **Docs:** HISTORY (decisões da entrega 2 e do John em 28/11), QA_TEST_PLAN (ASYNC-16 a ASYNC-25), README, MEMORY e
+  notas da Play.
+
+---
+
 ## [0.48.9] — 2026-11-28 · Partida por turnos com amigo: banco e regras (#140, entrega 1)
 
 App 0.48.9 (versionCode 145). Refs #140. **Sem dependência nova e sem mudança visível no jogo.** **Banco:** a migração

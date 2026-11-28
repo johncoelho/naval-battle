@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import br.com.navalbattle.audio.AppForeground
 import br.com.navalbattle.audio.AudioContextHolder
+import br.com.navalbattle.data.DeepLinkInbox
 import br.com.navalbattle.data.PushInbox
 import br.com.navalbattle.data.PushMessaging
 
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
 
     private fun openFromPush(intent: Intent?) {
         intent?.getStringExtra("kind")?.let { PushInbox.open(it) }
+        // desafio por link (#140): App Link https ou navalbattle://j; endereço de fora do jogo é ignorado
+        if (intent?.action == Intent.ACTION_VIEW) DeepLinkInbox.offer(intent.dataString)
     }
 
     // dobrar, desdobrar ou dividir a janela chega aqui (configChanges) sem recriar a Activity:

@@ -775,6 +775,26 @@ end $$;
 revoke all on function public.async_reveal(uuid) from public, anon;
 grant execute on function public.async_reveal(uuid) to authenticated;
 
+-- Entrega 2 (0.49.0): o app pergunta se mostra a partida por turnos para esta conta e esta versão. Sem
+-- esta função (migração não aplicada) ou com async_enabled='false' o app esconde botão, lista e selo.
+-- Não conta tentativa nem grava nada. Migração: `async_status` (só este bloco).
+create or replace function public.async_status(p_app_version text default null)
+returns table (enabled boolean, version_ok boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'async_auth';
+  end if;
+  return query
+    select public.async_allowed(uid),
+           public.app_version_at_least(coalesce(p_app_version, ''),
+             coalesce((select a.value from public.app_config a where a.key = 'async_min_version'), '0'));
+end $$;
+revoke all on function public.async_status(text) from public, anon;
+grant execute on function public.async_status(text) to authenticated;
+
 -- ------------------------------------------------------------------ rodada diária (esteira)
 
 -- Vence todas as partidas com prazo passado (quem não abriu o app também). Devolve quantas venceram.

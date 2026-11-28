@@ -71,8 +71,37 @@ private data class DragState(
     var previewValid: Boolean = false
 )
 
+/**
+ * Posicionamento da partida por turnos (#140): a mesma tela, com o [Match] só como prancheta. Confirmar manda a
+ * frota ao servidor (criar o desafio ou entrar nele); Voltar desiste sem nada gravado.
+ */
 @Composable
-fun PlacementScreen(state: AppState, match: Match) {
+fun AsyncPlacementScreen(state: AppState, match: Match) {
+    val async = state.async
+    PlacementScreen(
+        state,
+        match,
+        asyncFlow = AsyncPlacementHooks(
+            confirm = { async.confirmFleet(it) },
+            back = { async.cancelPlacement() },
+            busy = async.sending,
+            error = async.notice?.let { t(it.key) },
+            title = t(if (async.joinCode != null) K.ASYNC_PLACE_JOIN else K.ASYNC_PLACE_CREATE)
+        )
+    )
+}
+
+/** O que muda no posicionamento quando ele é da partida por turnos. */
+class AsyncPlacementHooks(
+    val confirm: (List<Ship>) -> Unit,
+    val back: () -> Unit,
+    val busy: Boolean,
+    val error: String?,
+    val title: String
+)
+
+@Composable
+fun PlacementScreen(state: AppState, match: Match, asyncFlow: AsyncPlacementHooks? = null) {
     val board = match.placementBoard()
     var error by remember { mutableStateOf<String?>(null) }
     var drag by remember { mutableStateOf<DragState?>(null) }
@@ -90,10 +119,14 @@ fun PlacementScreen(state: AppState, match: Match) {
     // o tabuleiro respeita a altura que sobra: em tablet deitado o Confirmar não sai da tela
     val boardSide = placementBoardSideDp(maxWidth.value, maxHeight.value).dp
     Column(Modifier.fillMaxSize()) {
-        PracticeBanner(state, match)
-        WalkoverBanner(state, match)
+        if (asyncFlow == null) {
+            PracticeBanner(state, match)
+            WalkoverBanner(state, match)
+        }
         ScreenTopBar(
-            if (match.opponent == Opponent.LOCAL) {
+            if (asyncFlow != null) {
+                asyncFlow.title
+            } else if (match.opponent == Opponent.LOCAL) {
                 "${t(K.PLACEMENT)} · ${match.sideName(match.placingSide).uppercase()}"
             } else {
                 t(K.PLACEMENT)
@@ -215,15 +248,16 @@ fun PlacementScreen(state: AppState, match: Match) {
         }
 
         Gap(8)
+        val shownError = error ?: asyncFlow?.error
         HudLabel(
-            error ?: t(K.PLACEMENT_HINT),
-            if (error != null) Naval.danger else Naval.muted,
+            shownError ?: t(K.PLACEMENT_HINT),
+            if (shownError != null) Naval.danger else Naval.muted,
             Modifier.fillMaxWidth()
         )
 
         // a frota em escala, um navio por linha (antes os cinco nomes dividiam uma linha
         // só e o último quebrava letra por letra); ocupa o espaço até os botões
-        state.guidedStep?.let { step ->
+        state.guidedStep?.takeIf { asyncFlow == null }?.let { step ->
             Gap(10)
             GuidedTip(step, onSkip = { state.skipGuided() }, onFinish = { state.guidedEvent(GuidedEvent.FINISHED) })
         }
@@ -238,6 +272,7 @@ fun PlacementScreen(state: AppState, match: Match) {
             }
             SecondaryButton(t(K.BACK), modifier = Modifier.weight(1f)) {
                 when {
+                    asyncFlow != null -> asyncFlow.back()
                     // em rede, voltar desfaz a ligação com o outro aparelho
                     match.opponent.isNetwork() -> state.quitToMenu()
                     // no local, volta para o posicionamento do primeiro comandante
@@ -250,8 +285,12 @@ fun PlacementScreen(state: AppState, match: Match) {
         Gap(8)
         PrimaryButton(
             t(K.CONFIRM),
-            enabled = board.ships.size == ShipClass.fleet.size
+            enabled = board.ships.size == ShipClass.fleet.size && asyncFlow?.busy != true
         ) {
+            if (asyncFlow != null) {
+                asyncFlow.confirm(board.ships.toList())
+                return@PrimaryButton
+            }
             match.confirmPlacement()
             state.guidedEvent(GuidedEvent.PLACED)
             when {
@@ -267,6 +306,7 @@ fun PlacementScreen(state: AppState, match: Match) {
                 }
             }
         }
+        if (asyncFlow == null) {
         Gap(8)
         HudLabel(
             t(K.QUIT_MATCH),
@@ -276,6 +316,7 @@ fun PlacementScreen(state: AppState, match: Match) {
                 .clickable { state.quitToMenu() }
                 .padding(vertical = 6.dp)
         )
+        }
     }
     }
 }

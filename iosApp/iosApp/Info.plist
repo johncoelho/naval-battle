@@ -24,7 +24,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.48.9</string>
+	<string>0.49.0</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<!-- Só HTTPS do sistema (URLSession): criptografia isenta, a App Store Connect não pergunta a cada envio. -->
@@ -54,6 +54,15 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.googleusercontent.apps.66774326611-rql2s9av51hpgvr0hq7jtclee4a1rcag</string>
+			</array>
+		</dict>
+		<!-- desafio por link (#140): reserva navalbattle://j?c=CODIGO8 quando o Universal Link não abre o app -->
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>br.com.navalbattle.desafio</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>navalbattle</string>
 			</array>
 		</dict>
 	</array>

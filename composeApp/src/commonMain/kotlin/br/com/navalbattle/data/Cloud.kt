@@ -842,6 +842,13 @@ expect class CloudApi() {
 
     /** Marca o aviso de nome trocado como visto (RPC `name_reset_ack`). */
     suspend fun nameResetAck(session: Session): CloudResult<Unit>
+
+    /**
+     * Chamada genérica a uma RPC que devolve tabela (partida por turnos, #140): cada linha vira um mapa com
+     * texto, número, booleano, nulo, lista ou mapa. A leitura dos campos é comum aos dois aparelhos
+     * (`AsyncCodec`), para a regra de interpretar a resposta não ficar duplicada em Kotlin e Swift.
+     */
+    suspend fun rpcRows(session: Session, fn: String, body: Map<String, Any?>): CloudResult<List<Map<String, Any?>>>
 }
 
 /** Segundos desde a última batida de ponto (-1 = nunca) e se estava em partida. */

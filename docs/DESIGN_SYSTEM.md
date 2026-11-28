@@ -153,6 +153,16 @@ adversário. Textos `K.WO_WAITING` / `K.WO_WAITING_SUB` (pt/en/es), sem "KO".
   diário do dia todo feito, o semanal ocupa o lugar de "Tudo feito hoje" (missão curta, barra de 4dp, progresso ou Resgatar).
 - Sem componente novo; o artefato Claude Design não muda.
 
+### Partida por turnos com amigo (#140)
+
+Sem token nem componente novo: as telas de `ui/AsyncScreens.kt` usam `ScreenTopBar`, `PrimaryButton`/`SecondaryButton`,
+`HudLabel`, `BoardView` e o painel `surface2` com borda de 1 dp (o mesmo do Online). Um âmbar sólido por tela ("Novo
+desafio por link", "Compartilhar link", "Aceitar"); linha da lista e painel de status com borda `amber` só quando a vez é
+sua, `line` no resto. O código do desafio vai em `NavalType.display` `amberStrong`, como o código da sala. O popup do
+desafio e a confirmação de Desistir seguem o padrão de popup (véu `bg` 86%, `consumeVeilTouch`, painel `navalPanelWidth`,
+borda `amber`), com a saída segura ("Continuar a partida") como ação principal. Fim da partida: vitória em `greenBright`,
+o resto em `inkSoft` (sem `danger`: é casual). A página `site/j/` repete as cores e o botão do `baixar.html`.
+
 ### Botão Entrar com a Apple (#13) — exceções aos princípios 2 e 3
 
 - Botão **oficial** `ASAuthorizationAppleIDButton` (HIG), tipo Sign in, estilo **White** (fundo noturno), 48 dp, largura

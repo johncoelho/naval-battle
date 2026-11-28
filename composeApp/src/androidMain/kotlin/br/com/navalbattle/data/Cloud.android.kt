@@ -1042,6 +1042,28 @@ actual class CloudApi actual constructor() {
         CloudResult.Ok(Unit)
     }
 
+    actual suspend fun rpcRows(
+        session: Session,
+        fn: String,
+        body: Map<String, Any?>
+    ): CloudResult<List<Map<String, Any?>>> = call {
+        val json = JSONObject()
+        body.forEach { (k, v) -> json.put(k, v ?: JSONObject.NULL) }
+        val raw = post("/rest/v1/rpc/$fn", json, token = session.accessToken).trim()
+        val arr = if (raw.startsWith("[")) JSONArray(raw) else JSONArray()
+        CloudResult.Ok((0 until arr.length()).mapNotNull { i -> (plainOf(arr.get(i)) as? Map<*, *>)?.toStringKeys() })
+    }
+
+    /** JSON do org.json em tipos do Kotlin (NULL vira nulo; objeto vira mapa; array vira lista). */
+    private fun plainOf(v: Any?): Any? = when (v) {
+        null, JSONObject.NULL -> null
+        is JSONObject -> v.keys().asSequence().associateWith { plainOf(v.opt(it)) }
+        is JSONArray -> (0 until v.length()).map { plainOf(v.opt(it)) }
+        else -> v
+    }
+
+    private fun Map<*, *>.toStringKeys(): Map<String, Any?> = entries.associate { (k, v) -> k.toString() to v }
+
     actual suspend fun claimDailyChallenge(session: Session, mission: String, progress: Int): CloudResult<Int> = call {
         val body = JSONObject().put("p_mission", mission).put("p_progress", progress)
         val o = JSONArray(post("/rest/v1/rpc/claim_daily_challenge", body, token = session.accessToken)).getJSONObject(0)

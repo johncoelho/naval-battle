@@ -124,6 +124,8 @@ fun OnlineScreen(state: AppState) {
                 subtitle = t(K.ONLINE_CREATE_ROOM_SUB),
                 enabled = idleOrFailed
             ) { state.createOnlineRoom() }
+            // partida por turnos com amigo (#140): só aparece com async_enabled + async_min_version
+            AsyncOnlineEntries(state)
             Gap(8)
             SecondaryButton(t(K.ONLINE_LEADERBOARD_BUTTON)) { state.screen = Screen.LEADERBOARD }
 

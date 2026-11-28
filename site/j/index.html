@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio no Naval Battle</title>
+<meta name="description" content="Um amigo te desafiou para uma batalha naval por turnos. Toque para abrir no app.">
+<meta name="robots" content="noindex">
+<!-- prévia do WhatsApp e afins: fixa, a página não sabe quem convidou (#140) -->
+<meta property="og:title" content="Desafio no Naval Battle">
+<meta property="og:description" content="Batalha naval por turnos: cada um joga quando puder. Challenge · Desafío">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://johncoelho.github.io/naval-battle/media/icon-512.png">
+<meta name="theme-color" content="#080B07">
+<link rel="icon" href="../media/icon-512.png" type="image/png">
+<style>
+  :root{--bg:#080B07;--surface2:#161C10;--line:#2B3520;--ink:#EFF2E4;--inkSoft:#B4C0A4;--muted:#6B7760;
+    --amber:#E6AC3F;--amberStrong:#FFC95C;--amberInk:#1A1204;
+    --sans:'Chakra Petch',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:var(--bg) radial-gradient(1200px 700px at 50% -15%,#0d1a0f 0%,var(--bg) 60%);
+    color:var(--ink);font-family:var(--sans)}
+  .wrap{width:100%;max-width:440px;padding:32px 20px;text-align:center}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+  h1{font-size:clamp(28px,7vw,36px);line-height:1.1;margin:0 0 12px;font-weight:700}
+  p{color:var(--inkSoft);line-height:1.6;font-size:15px;margin:0 0 20px}
+  .code{font-family:var(--mono);font-size:30px;letter-spacing:.18em;color:var(--amberStrong);
+    border:1px solid var(--line);background:var(--surface2);padding:14px 10px;margin:0 0 20px}
+  .btn{display:block;text-decoration:none;font-weight:700;padding:15px 18px;border:1px solid var(--line);
+    margin:0 0 12px;color:var(--ink);background:var(--surface2);letter-spacing:.04em}
+  .btn-primary{background:var(--amber);border-color:var(--amber);color:var(--amberInk)}
+  .btn:hover{border-color:var(--amberStrong)}
+  .hide{display:none}
+  small{display:block;margin-top:20px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  small a{color:var(--inkSoft)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Naval Battle</p>
+  <h1 id="title">Você foi desafiado</h1>
+  <p id="lead">Batalha naval por turnos: cada um joga quando puder.</p>
+  <div class="code" id="code">--------</div>
+  <a class="btn btn-primary hide" id="open" href="#">Abrir no app</a>
+  <p id="hint">Já instalou o jogo? Toque no link de novo, ou digite o código em Online &gt; Partidas por turnos.</p>
+  <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=aigamesfactory.navalbattleclassic">Android · Google Play</a>
+  <a class="btn" id="apple" href="https://apps.apple.com/app/id6827258132">iPhone · App Store</a>
+  <p class="hide" id="bad">Este link não tem um código de desafio válido.</p>
+  <small><a href="../">naval-battle</a> · <a href="../privacy.html">privacidade</a></small>
+</main>
+<script>
+/* Desafio por link (#140). Sem cookie, sem armazenamento, sem pixel: só lê o ?c= da própria URL.
+   Com o app instalado e o link verificado (App Link / Universal Link), o sistema abre o app e esta página nem
+   aparece. Aqui é a reserva: Android tenta o intent:// (cai na Play se não tiver o app ou se o app for antigo);
+   iPhone mostra "Abrir no app" (navalbattle://), só no toque, para o Safari não acusar endereço inválido. */
+(function () {
+  var PLAY = 'https://play.google.com/store/apps/details?id=aigamesfactory.navalbattleclassic';
+  var T = {
+    pt: { title: 'Você foi desafiado', lead: 'Batalha naval por turnos: cada um joga quando puder.', open: 'Abrir no app',
+          hint: 'Já instalou o jogo? Toque no link de novo, ou digite o código em Online > Partidas por turnos.',
+          bad: 'Este link não tem um código de desafio válido.' },
+    en: { title: 'You have been challenged', lead: 'Turn-based naval battle: each plays when they can.', open: 'Open in the app',
+          hint: 'Already installed the game? Tap the link again, or type the code in Online > Turn-based matches.',
+          bad: 'This link has no valid challenge code.' },
+    es: { title: 'Te han desafiado', lead: 'Batalla naval por turnos: cada uno juega cuando pueda.', open: 'Abrir en la app',
+          hint: '¿Ya instalaste el juego? Toca el enlace de nuevo o escribe el código en En línea > Partidas por turnos.',
+          bad: 'Este enlace no tiene un código de desafío válido.' }
+  };
+  var nav = (navigator.language || 'pt').toLowerCase();
+  var lang = nav.indexOf('pt') === 0 ? 'pt' : (nav.indexOf('es') === 0 ? 'es' : 'en');
+  var tx = T[lang];
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+  function set(id, text) { document.getElementById(id).textContent = text; }
+  set('title', tx.title); set('lead', tx.lead); set('open', tx.open); set('hint', tx.hint); set('bad', tx.bad);
+
+  var code = '';
+  try { code = (new URLSearchParams(location.search).get('c') || ''); } catch (e) {}
+  code = code.replace(/[\s-]/g, '').toUpperCase();
+  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) {
+    document.getElementById('code').classList.add('hide');
+    document.getElementById('hint').classList.add('hide');
+    document.getElementById('bad').classList.remove('hide');
+    return;
+  }
+  set('code', code);
+
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  var open = document.getElementById('open');
+  if (android) {
+    var intent = 'intent://j?c=' + code + '#Intent;scheme=navalbattle;package=aigamesfactory.navalbattleclassic;' +
+      'S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
+    open.href = intent;
+    open.classList.remove('hide');
+    document.getElementById('apple').classList.add('hide');
+    // tenta sozinho uma vez; se o navegador barrar sem toque, o botão faz o mesmo
+    setTimeout(function () { location.href = intent; }, 300);
+  } else if (ios) {
+    open.href = 'navalbattle://j?c=' + code;
+    open.classList.remove('hide');
+    document.getElementById('play').classList.add('hide');
+  }
+})();
+</script>
+</body>
+</html>

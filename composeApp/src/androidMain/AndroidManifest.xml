@@ -30,6 +30,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- desafio por link (#140): App Link verificado pelo assetlinks.json na raiz de johncoelho.github.io -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="johncoelho.github.io" />
+                <data android:pathPrefix="/naval-battle/j" />
+            </intent-filter>
+            <!-- reserva do desafio: navalbattle://j?c=CODIGO8 (página /j/ e intent:// do Chrome) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="navalbattle" android:host="j" />
+            </intent-filter>
         </activity>
 
         <service

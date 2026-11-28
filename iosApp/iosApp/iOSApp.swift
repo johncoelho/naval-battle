@@ -78,6 +78,16 @@ struct iOSApp: App {
         WindowGroup {
             ComposeView()
                 .ignoresSafeArea(.all)
+                // desafio por link (#140): Universal Link (https://johncoelho.github.io/naval-battle/j/?c=) e
+                // a reserva navalbattle://j?c=. O Kotlin confere o endereço (AsyncLink.parse) e ignora o resto.
+                .onOpenURL { url in
+                    _ = DeepLinkInbox.shared.offer(url: url.absoluteString)
+                }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL {
+                        _ = DeepLinkInbox.shared.offer(url: url.absoluteString)
+                    }
+                }
         }
     }
 }

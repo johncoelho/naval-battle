@@ -502,6 +502,12 @@ Entrega 1 (0.48.9): só banco e regras, nada visível; `async_enabled = 'false'`
 (`supabase/async.sql`) aplicada com o OK do John. ASYNC-02 a ASYNC-15 valem a partir da entrega 2 (telas e links, com
 `async_enabled = 'test'`) e da entrega 3 (push e expiração na rodada diária).
 
+Entrega 2 (0.49.0): telas, links e página `j/`. Pré-requisitos: migração `async_status` aplicada (ensaio
+`supabase/tests/async_status_ensaio.sql` verde), arquivos de verificação no ar em
+`https://johncoelho.github.io/.well-known/` e `async_enabled = 'test'` só durante o teste (QA01/QA02 com `is_test = false`,
+como sempre). ASYNC-05 (avisos) e ASYNC-07 (teto de push) ficam para a entrega 3; até lá a vez do outro aparece ao abrir a
+partida, ao voltar do segundo plano e a cada 10 s com a tela aberta.
+
 | ID | P | Passos | Esperado |
 |---|---|---|---|
 | ASYNC-01 | P1 | Ensaio `supabase/tests/async_ensaio.sql` (Release; antes da migração, colado junto com `async.sql`) | Mensagem final sem `FALHOU`: frota validada no servidor, quem entra atira primeiro, acerto joga de novo e erro passa a vez (sequência `miss,hit,hit,sunk,miss`, a mesma do `AsyncRulesTest`), reenvio idempotente, terceiro e anon sem leitura, frota negada pela REST e pela RPC até o fim, prazo vencido sem mexer em dobrões, limites, tentativas e direitos |
@@ -520,6 +526,16 @@ Entrega 1 (0.48.9): só banco e regras, nada visível; `async_enabled = 'false'`
 | ASYNC-13 | P1 | `async_enabled = 'false'` | Sem botão; link mostra "indisponível" |
 | ASYNC-14 | P2 | B sem conta abre o link | Pede login e volta ao desafio |
 | ASYNC-15 | P2 | Prévia do link no WhatsApp | Título e ícone |
+| ASYNC-16 | P1 | Ensaio `supabase/tests/async_status_ensaio.sql` (Release; antes da migração, colado junto com o bloco `async_status` de `async.sql`) | Mensagem final sem `FALHOU`: `'false'` esconde, `'test'` só QA, `'true'` todos, versão abaixo de 0.49.0 recusada, nada gravado, anon sem acesso |
+| ASYNC-17 | P1 | Conta comum com `async_enabled = 'test'`; conta QA com `'test'` | Comum: Online sem "Desafiar amigo por link" nem "Partidas por turnos", deque sem selo. QA: os dois botões aparecem |
+| ASYNC-18 | P1 | QA01: Desafiar amigo por link → posicionar → Confirmar → Compartilhar link | Tela "Convite pronto" com o código de 8 caracteres; o compartilhamento leva `https://johncoelho.github.io/naval-battle/j/?c=CODIGO`; o convite aparece em "Aguardando o convidado" |
+| ASYNC-19 | P1 | QA02 abre o link (App Link) e aceita | Popup "Fulano te desafiou (Clássico)"; Aceitar leva ao posicionamento; Confirmar abre a batalha com "Sua vez"; QA01 vê "Vez do amigo" na lista. `adb shell pm get-app-links aigamesfactory.navalbattleclassic` mostra `johncoelho.github.io: verified` |
+| ASYNC-20 | P1 | Na batalha: tocar casa repetida, tocar fora da vez, perder a rede no tiro | Casa repetida e fora da vez não mandam nada; sem rede aparece "Sem ligação" e o tiro não some nem duplica ao voltar (o servidor aceita o mesmo número uma vez só) |
+| ASYNC-21 | P1 | QA01 cancela um convite aberto; QA02 desiste de uma partida ativa (confirmação) | Convite vai para "Encerradas · Convite cancelado"; quem desistiu vê "Você desistiu", o outro "Vitória! Fulano desistiu", com a frota do adversário revelada; sem dobrões, milhas nem pontos |
+| ASYNC-22 | P2 | Link com código inválido, link `navalbattle://j?c=` digitado no navegador, página `j/` aberta no computador | Página mostra "código inválido"; o esquema abre o app; no computador só os botões das lojas |
+| ASYNC-23 | P2 | iPhone (TestFlight): link no Notas/Mensagens e conferir `https://app-site-association.cdn-apple.com/a/v1/johncoelho.github.io` | O CDN da Apple devolve o arquivo com o app `G25AHMZJ7Y.br.com.navalbattle`; o toque abre o app direto. Se não abrir, a página mostra "Abrir no app" e o toque abre |
+| ASYNC-24 | P2 | Voltar do sistema na lista, no convite pronto, na batalha e no posicionamento | Lista → Online; convite e batalha → lista; posicionamento desiste sem gravar nada |
+| ASYNC-25 | P2 | PT, EN e ES em todas as telas novas e na página `j/` (idioma do navegador) | Textos no idioma, sem chave crua nem corte |
 
 ## 12. Economia, loja e personalização
 

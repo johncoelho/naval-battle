@@ -62,6 +62,12 @@ import br.com.navalbattle.game.ReminderKind
 import br.com.navalbattle.game.ReturnReminder
 import br.com.navalbattle.game.epochDayOf
 import br.com.navalbattle.data.PushInbox
+import br.com.navalbattle.data.DeepLinkInbox
+import br.com.navalbattle.ui.AsyncBattleScreen
+import br.com.navalbattle.ui.AsyncChallengePopup
+import br.com.navalbattle.ui.AsyncInviteScreen
+import br.com.navalbattle.ui.AsyncListScreen
+import br.com.navalbattle.ui.AsyncPlacementScreen
 import br.com.navalbattle.data.DailyStatus
 import br.com.navalbattle.data.SeasonEnd
 import br.com.navalbattle.data.SeasonPassStatus
@@ -261,7 +267,17 @@ const val ONLINE_SECS = 120
 
 enum class Screen {
     SPLASH, WELCOME, MENU, SHIPYARD, STORE, PROFILE, SETTINGS, RELEASE_NOTES, LAN, ONLINE, NAMES,
-    PLACEMENT, HANDOFF, BATTLE, RESULT, FRIENDS, LEADERBOARD, FEEDBACK
+    PLACEMENT, HANDOFF, BATTLE, RESULT, FRIENDS, LEADERBOARD, FEEDBACK,
+
+    /** Partida por turnos com amigo (#140): lista, posicionamento, convite pronto e batalha. */
+    ASYNC_LIST, ASYNC_PLACEMENT, ASYNC_INVITE, ASYNC_BATTLE
+}
+
+/** Para onde o "Voltar" do sistema leva em cada tela da partida por turnos (nulo = não trata aqui). */
+internal fun asyncBackTarget(screen: Screen): Screen? = when (screen) {
+    Screen.ASYNC_LIST -> Screen.ONLINE
+    Screen.ASYNC_INVITE, Screen.ASYNC_BATTLE -> Screen.ASYNC_LIST
+    else -> null
 }
 
 /** Tela que o toque num push abre, pelo `kind` que a Edge Function manda (#19); nulo = só abre o jogo. */
@@ -302,6 +318,18 @@ data class ReferralPopupData(val kind: ReferralPopupKind, val name: String, val 
 
 class AppState(val profile: Profile, private val cloud: CloudApi) {
     var screen by mutableStateOf(Screen.SPLASH)
+
+    /** Partida por turnos com amigo (#140): telas e RPCs `async_*`, atrás de `async_enabled`. */
+    val async = AsyncPlay(
+        profile,
+        cloud,
+        object : AuthedCaller {
+            override suspend fun <T> authed(block: suspend (Session) -> CloudResult<T>): CloudResult<T> =
+                this@AppState.authed(block)
+        },
+        scope = { uiScope },
+        navigate = { screen = it }
+    )
 
     /** Aba em que a Loja abre: 0 cascos, 1 camuflagens, 2 habilidades (o Estaleiro manda direto pra aba certa). */
     var storeAisle by mutableStateOf(0)
@@ -1108,7 +1136,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
      * conta continua no aparelho, só a sessão caiu. [background] (chamada que o jogador não pediu, como o
      * Placar ou a sincronização) não tira ninguém de partida nem de tela que não seja de menu.
      */
-    private val sessionExpiredScreens = setOf(Screen.MENU, Screen.ONLINE, Screen.FRIENDS, Screen.LEADERBOARD)
+    private val sessionExpiredScreens = setOf(Screen.MENU, Screen.ONLINE, Screen.FRIENDS, Screen.LEADERBOARD, Screen.ASYNC_LIST)
 
     private fun onSessionExpired(background: Boolean = false) {
         sessionExpiredNotice = t(K.AUTH_EXPIRED)
@@ -1837,6 +1865,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
 
     /** Zera o que o [AppState] guarda da conta (amigos, passe, milhas, diário, fila de prêmios...): sair e excluir usam. */
     private fun clearAccountState() {
+        async.reset()
         lastPushed = null
         awardQueue = emptyList()
         pushRegistered = null
@@ -4278,6 +4307,20 @@ fun App() {
         }
     }
 
+    // partida por turnos (#140): liberação e lista ao abrir, ao voltar do segundo plano e ao entrar na conta
+    LaunchedEffect(AppForeground.active, state.profile.signedIn) {
+        if (AppForeground.active) state.async.refreshAccess()
+    }
+
+    // link de desafio aberto de fora (#140): espera a abertura e nunca tira o jogador de uma partida
+    val deepLinkCode by DeepLinkInbox.code.collectAsState()
+    LaunchedEffect(deepLinkCode, state.screen, state.match == null) {
+        val code = deepLinkCode ?: return@LaunchedEffect
+        if (state.screen == Screen.SPLASH || state.screen == Screen.WELCOME || state.match != null) return@LaunchedEffect
+        DeepLinkInbox.consume()
+        state.async.openCode(code)
+    }
+
     // push que chega com o jogo aberto (o sistema não mostra): relê as amizades para o
     // selo do deque e a tela de Amigos refletirem pedido recebido/aceito na hora
     LaunchedEffect(Unit) {
@@ -4364,14 +4407,16 @@ fun App() {
                 Screen.ONLINE, Screen.FRIENDS, Screen.LEADERBOARD -> Screen.MENU
                 Screen.RELEASE_NOTES -> Screen.SETTINGS
                 Screen.FEEDBACK -> state.feedbackReturn
-                else -> null
+                else -> asyncBackTarget(state.screen)
             }
             val inMatch = state.screen in setOf(
                 Screen.NAMES, Screen.PLACEMENT, Screen.HANDOFF, Screen.BATTLE, Screen.RESULT
             )
-            SystemBackHandler(enabled = state.modePick != null || backTarget != null || inMatch) {
+            val asyncPlacing = state.screen == Screen.ASYNC_PLACEMENT
+            SystemBackHandler(enabled = state.modePick != null || backTarget != null || inMatch || asyncPlacing) {
                 when {
                     state.modePick != null -> state.modePick = null
+                    asyncPlacing -> state.async.cancelPlacement()
                     backTarget != null -> state.screen = backTarget
                 }
             }
@@ -4395,6 +4440,10 @@ fun App() {
                     Screen.FRIENDS -> FriendsScreen(state)
                     Screen.LEADERBOARD -> LeaderboardScreen(state)
                     Screen.FEEDBACK -> FeedbackFormScreen(state)
+                    Screen.ASYNC_LIST -> AsyncListScreen(state)
+                    Screen.ASYNC_PLACEMENT -> state.async.placement?.let { AsyncPlacementScreen(state, it) }
+                    Screen.ASYNC_INVITE -> AsyncInviteScreen(state)
+                    Screen.ASYNC_BATTLE -> AsyncBattleScreen(state)
                 }
             }
             OnlineWaitingDialog(state)
@@ -4426,6 +4475,8 @@ fun App() {
             // denunciar e bloquear (#58) abre por cima de qualquer tela; o aviso de nome trocado, por cima de tudo
             PlayerSafetyHost(state)
             NameResetPopup(state)
+            // desafio por link (#140): por cima de tudo, só fora de partida
+            if (state.match == null) AsyncChallengePopup(state)
         }
     }
 }

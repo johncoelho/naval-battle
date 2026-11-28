@@ -720,6 +720,21 @@ imediata. Booleanos vindos do servidor no iOS são lidos com `(x as? Boolean) ?:
   Regras puras em `game/AsyncRules.kt` (`AsyncLink` só aceita `https://johncoelho.github.io/naval-battle/j/?c=` e
   `navalbattle://j?c=`); paridade com o `Match` em `AsyncRulesTest` e com o SQL em `AsyncParityTest` (JVM). Ensaio:
   `supabase/tests/async_ensaio.sql`.
+  **Entrega 2 (0.49.0): links e telas.** O app pergunta a liberação em `async_status(p_app_version)` (não grava nada;
+  ensaio `async_status_ensaio.sql`) e, sem ela, esconde botão, lista e selo. Cliente: `AsyncPlay` (estado e RPCs, na
+  raiz do pacote) + `AsyncCodec` (`data/AsyncApi.kt`, leitura das linhas e da data do Postgres) sobre
+  `CloudApi.rpcRows` (chamada genérica de RPC que devolve linhas; o mesmo código lê nos dois aparelhos) e telas em
+  `ui/AsyncScreens.kt` (o posicionamento é o `PlacementScreen` com `AsyncPlacementHooks`; a batalha usa dois `Board`
+  montados por `async_state`, sem tocar no `Match`). **Links:** `https://johncoelho.github.io/naval-battle/j/?c=CODIGO8`
+  (App Link `autoVerify` no Android, Universal Link `applinks:johncoelho.github.io` no iPhone) e a reserva
+  `navalbattle://j?c=`; os dois caem em `DeepLinkInbox` (`MainActivity` e `iOSApp.swift`). A página `site/j/` é a
+  reserva (intent:// no Android, "Abrir no app" no iPhone, lojas). **Os arquivos de verificação moram no repo de
+  usuário `johncoelho/johncoelho.github.io`** (`.nojekyll`, `.well-known/assetlinks.json` com a chave de assinatura do
+  app da Play e a de depuração do `-PqaSign`, `.well-known/apple-app-site-association` com
+  `G25AHMZJ7Y.br.com.navalbattle` e `/naval-battle/j/*`), não há cópia aqui. **Cuidados fixos:** nunca pôr domínio
+  próprio (CNAME) em nenhum dos dois repos sem migrar os links (o 301 quebra a verificação); nenhum redirecionamento em
+  `/.well-known/` nem em `/naval-battle/j/`; a capacidade Associated Domains tem de estar ligada no App ID
+  `br.com.navalbattle`.
 - Push: gatilhos gravam em `push_outbox`, `pg_net` chama a Edge Function `push`, que envia via
   FCM v1 (segredo `FCM_SERVICE_ACCOUNT` só nos secrets do Supabase) para Android e direto ao APNs
   (`api.push.apple.com`, JWT ES256 com os segredos Apple) para iPhone; 410 e `BadDeviceToken` marcam o token.

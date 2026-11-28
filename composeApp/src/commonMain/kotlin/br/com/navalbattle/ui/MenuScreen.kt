@@ -713,8 +713,11 @@ private fun SeaFormation(state: AppState, modifier: Modifier = Modifier) {
 private fun PlayOnlineButton(state: AppState) {
     val signedIn = state.profile.signedIn
     val pass = state.seasonPass
+    val asyncTurns = state.async.myTurnCount
     val subtitle = when {
         !signedIn -> t(K.MENU_ONLINE_LOCKED)
+        // selo da partida por turnos (#140): a vez é sua em alguma
+        asyncTurns > 0 -> t(K.ASYNC_MENU_YOUR_TURN, asyncTurns)
         pass != null -> t(K.MENU_ONLINE_SEASON_SUB, seasonTitle(pass.seasonKey))
         else -> t(K.MENU_ONLINE_SUB)
     }

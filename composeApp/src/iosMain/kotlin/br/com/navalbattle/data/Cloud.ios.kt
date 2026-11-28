@@ -1063,6 +1063,27 @@ actual class CloudApi actual constructor() {
         CloudResult.Ok(Unit)
     }
 
+    actual suspend fun rpcRows(
+        session: Session,
+        fn: String,
+        body: Map<String, Any?>
+    ): CloudResult<List<Map<String, Any?>>> = call {
+        // NSJSONSerialization não aceita nulo do Kotlin no corpo: vira NSNull
+        val payload = body.mapValues { (_, v) -> v ?: NSNull() }
+        val json = post("/rest/v1/rpc/$fn", payload, token = session.accessToken)
+        CloudResult.Ok((json as? List<*>).orEmpty().mapNotNull { row ->
+            (plainOf(row) as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
+        })
+    }
+
+    /** NSNull vira nulo; mapas e listas descem recursivamente. Número e booleano seguem como vieram. */
+    private fun plainOf(v: Any?): Any? = when (v) {
+        null, is NSNull -> null
+        is Map<*, *> -> v.entries.associate { (k, x) -> k.toString() to plainOf(x) }
+        is List<*> -> v.map { plainOf(it) }
+        else -> v
+    }
+
     actual suspend fun claimDailyChallenge(session: Session, mission: String, progress: Int): CloudResult<Int> = call {
         val json = post(
             "/rest/v1/rpc/claim_daily_challenge",
