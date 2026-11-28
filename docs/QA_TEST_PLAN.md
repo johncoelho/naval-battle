@@ -496,6 +496,31 @@ Pré-requisito: migração `profiles_country_code` (`supabase/country.sql`) apli
 | FLAG-10 | P1 | Android mais antigo do QA e iPhone | A bandeira aparece como bandeira (não "BR" em letras nem quadrado) no Perfil, popup e placar; se falhar, volta ao John a decisão por imagem |
 | FLAG-11 | P2 | PT, EN e ES | Rótulos e nomes de países no idioma, sem chave crua |
 
+### 11f. Partida por turnos com amigo via link (#140)
+
+Entrega 1 (0.48.9): só banco e regras, nada visível; `async_enabled = 'false'`. Pré-requisito: migração `async_matches`
+(`supabase/async.sql`) aplicada com o OK do John. ASYNC-02 a ASYNC-15 valem a partir da entrega 2 (telas e links, com
+`async_enabled = 'test'`) e da entrega 3 (push e expiração na rodada diária).
+
+| ID | P | Passos | Esperado |
+|---|---|---|---|
+| ASYNC-01 | P1 | Ensaio `supabase/tests/async_ensaio.sql` (Release; antes da migração, colado junto com `async.sql`) | Mensagem final sem `FALHOU`: frota validada no servidor, quem entra atira primeiro, acerto joga de novo e erro passa a vez (sequência `miss,hit,hit,sunk,miss`, a mesma do `AsyncRulesTest`), reenvio idempotente, terceiro e anon sem leitura, frota negada pela REST e pela RPC até o fim, prazo vencido sem mexer em dobrões, limites, tentativas e direitos |
+| ASYNC-01b | P1 | App 0.48.9 com a migração aplicada e `async_enabled = 'false'` | Nada muda: online, sala de amigo e partida rápida iguais; nenhuma tela nova |
+| ASYNC-02 | P1 | A cria, compartilha pelo WhatsApp; B com o app abre o link | Entra direto (Android e iPhone) |
+| ASYNC-03 | P1 | B sem o app abre o link | Vai à loja certa; instala, toca de novo e entra |
+| ASYNC-04 | P1 | B com app antigo abre o link | Leva a Atualizar, não entra |
+| ASYNC-05 | P1 | A offline; B entra e atira | A recebe "aceitou" e "sua vez" |
+| ASYNC-06 | P1 | Acertar e errar na partida por turnos | Acerto joga de novo, erro passa a vez, igual ao tempo real |
+| ASYNC-07 | P2 | Dois erros em menos de 30 min | Um aviso só |
+| ASYNC-08 | P1 | Fechar e reabrir o app | Estado e prazo iguais |
+| ASYNC-09 | P1 | Prazo vencido (forçado no banco) | Expira com motivo `timeout`, saldo igual, quem esperava é avisado |
+| ASYNC-10 | P1 | Fim da partida | Sem Elo, ranking ou dobrões; frota do adversário revelada só no fim |
+| ASYNC-11 | P1 | Código errado repetido; link usado por terceiro | `rate_limited`; "já tem adversário" |
+| ASYNC-12 | P1 | Jogador bloqueado abre o link | Não entra |
+| ASYNC-13 | P1 | `async_enabled = 'false'` | Sem botão; link mostra "indisponível" |
+| ASYNC-14 | P2 | B sem conta abre o link | Pede login e volta ao desafio |
+| ASYNC-15 | P2 | Prévia do link no WhatsApp | Título e ícone |
+
 ## 12. Economia, loja e personalização
 
 | ID | P | Passos | Esperado |

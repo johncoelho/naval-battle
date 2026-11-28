@@ -707,6 +707,19 @@ imediata. Booleanos vindos do servidor no iOS são lidos com `(x as? Boolean) ?:
   `enabled = false` para `ios`) e `launch_notice_ack()` (authenticated). Só Android: o app no iOS nem
   consulta. Lógica pura em `game/LaunchNotice.kt`, marca local em `Prefs` (`launch_notice_seen_<id>` ou
   `_guest`), popup em `ui/LaunchNoticePopup.kt`. Ensaio: `supabase/tests/launch_notice_ensaio.sql`.
+- Partida por turnos com amigo via link (`supabase/async.sql`, #140; entrega 1 na 0.48.9, desligada): tabelas próprias
+  `async_matches`, `async_fleets`, `async_shots` e `async_tries`, separadas de `online_matches` (o app antigo lê essa
+  tabela direto). Tudo por RPC (`async_create`, `async_preview`, `async_join`, `async_fire`, `async_state`, `async_list`,
+  `async_resign`, `async_cancel`, `async_reveal`); o cliente só lê as próprias partidas e tiros, e **`async_fleets` não
+  tem política nem grant**: a frota do adversário só desce em `async_reveal`, depois do fim. O servidor valida a frota
+  (mesma regra do `Board.canPlace`) e resolve o tiro com a regra do `Match.act` (acertou joga de novo, errou passa a vez;
+  quem entra atira primeiro; 72 h por jogada). Interruptor `app_config.async_enabled` (`'false'` | `'test'` só QA |
+  `'true'`) barra criar, ver e entrar; partida em andamento termina. Abaixo de `async_min_version` a RPC devolve
+  `update_required`. Casual: nenhuma função chama `dobroes_apply`, Elo, diário ou semanal. Expiração sem pg_cron: as RPCs
+  vencem o prazo ao abrir (`async_expire_row`); `async_expire_due()` e `purge_async()` (30 dias) são da rodada diária.
+  Regras puras em `game/AsyncRules.kt` (`AsyncLink` só aceita `https://johncoelho.github.io/naval-battle/j/?c=` e
+  `navalbattle://j?c=`); paridade com o `Match` em `AsyncRulesTest` e com o SQL em `AsyncParityTest` (JVM). Ensaio:
+  `supabase/tests/async_ensaio.sql`.
 - Push: gatilhos gravam em `push_outbox`, `pg_net` chama a Edge Function `push`, que envia via
   FCM v1 (segredo `FCM_SERVICE_ACCOUNT` só nos secrets do Supabase) para Android e direto ao APNs
   (`api.push.apple.com`, JWT ES256 com os segredos Apple) para iPhone; 410 e `BadDeviceToken` marcam o token.

@@ -9,6 +9,21 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.48.9] — 2026-11-28 · Partida por turnos com amigo: banco e regras (#140, entrega 1)
+
+App 0.48.9 (versionCode 145). Refs #140. **Sem dependência nova e sem mudança visível no jogo.** **Banco:** a migração
+`async_matches` (mesmo conteúdo de `supabase/async.sql`) só é aplicada com o OK do John, depois do ensaio
+`supabase/tests/async_ensaio.sql` verde, e antes do push (repositório e banco não divergem). O app 0.48.9 não chama as
+RPCs novas.
+
+### Adicionado
+- **Banco (`supabase/async.sql`):** tabelas `async_matches`, `async_fleets` (RLS sem política e sem grant: a frota do adversário nunca desce ao aparelho durante a partida), `async_shots` e `async_tries`, separadas de `online_matches`; RPCs `async_create`, `async_preview`, `async_join`, `async_fire`, `async_state`, `async_list`, `async_resign`, `async_cancel` e `async_reveal`; `async_expire_due()` e `purge_async()` para a rodada diária. Código de 8 caracteres sem 0/O/1/I, frota validada no servidor, quem entra atira primeiro, acerto joga de novo e erro passa a vez, 72 h por jogada, reenvio idempotente pelo número do tiro, bloqueio e suspensão respeitados, limites de desafios abertos, partidas ativas e códigos errados por dia. Interruptor `async_enabled` nasce `'false'`; `async_min_version` = 0.49.0. Casual: sem dobrões, milhas, Elo, diário ou semanal. Push fica para a entrega 3.
+- **Regras puras (`game/AsyncRules.kt`):** estados, motivos e respostas do servidor, forma do código, `AsyncLink` (só `https://johncoelho.github.io/naval-battle/j/?c=` e `navalbattle://j?c=`), validação da frota pelo `Board`, resolução do tiro, vez, prazo pelo relógio do servidor e marcas do tabuleiro.
+- **Testes:** `AsyncRulesTest` (a mesma sequência de tiros do ensaio pelo `Match` e pelas regras novas dá os mesmos resultados e a mesma vez; partida inteira até 17 acertos; link; código; prazo) e `AsyncParityTest` (JVM: tamanhos dos navios, alfabeto, tamanho do código, estados, motivos, prazo e respostas iguais ao SQL).
+- **Docs:** decisões do John de 25/11 no HISTORY, seção 11f (ASYNC-01 a ASYNC-15) no QA_TEST_PLAN, back-end no README.
+
+---
+
 ## [0.48.8] — 2026-11-25 · Correção do teste do replay no iPhone (#139)
 
 App 0.48.8 (versionCode 144). Refs #139. **Sem dependência nova, sem mudança no banco e sem mudança de jogo.**
