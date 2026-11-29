@@ -43,7 +43,7 @@
 
 insert into public.app_config (key, value) values
   ('async_enabled', 'false'),
-  ('async_min_version', '0.49.0'),
+  ('async_min_version', '0.49.1'),
   ('async_turn_hours', '72'),
   ('async_push_gap_minutes', '30'),
   ('async_max_active', '10'),

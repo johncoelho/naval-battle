@@ -1,1 +1,1 @@
-Replay da mira do adversario virtual agora aparece logo abaixo da carta da batalha, no resultado da partida rapida contra o bot, sem precisar rolar ate o fim da tela. Revanche e partida rapida passam a montar a partida do mesmo jeito. Ajustes internos e correcoes menores.
+No iPhone, o link de convite da partida por turnos passa a abrir o app direto. Ajustes internos e correcoes menores.

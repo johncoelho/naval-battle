@@ -726,16 +726,16 @@ imediata. Booleanos vindos do servidor no iOS são lidos com `(x as? Boolean) ?:
   `CloudApi.rpcRows` (chamada genérica de RPC que devolve linhas; o mesmo código lê nos dois aparelhos) e telas em
   `ui/AsyncScreens.kt` (o posicionamento é o `PlacementScreen` com `AsyncPlacementHooks`; a batalha usa dois `Board`
   montados por `async_state`, sem tocar no `Match`). **Links:** `https://johncoelho.github.io/naval-battle/j/?c=CODIGO8`
-  (App Link `autoVerify` no Android; no iPhone o Universal Link `applinks:johncoelho.github.io` entra na entrega 3) e a reserva
+  (App Link `autoVerify` no Android; no iPhone o Universal Link `applinks:johncoelho.github.io`, desde a 0.49.3) e a reserva
   `navalbattle://j?c=`; os dois caem em `DeepLinkInbox` (`MainActivity` e `iOSApp.swift`). A página `site/j/` é a
   reserva (intent:// no Android, "Abrir no app" no iPhone, lojas). **Os arquivos de verificação moram no repo de
   usuário `johncoelho/johncoelho.github.io`** (`.nojekyll`, `.well-known/assetlinks.json` com a chave de assinatura do
   app da Play e a de depuração do `-PqaSign`, `.well-known/apple-app-site-association` com
   `G25AHMZJ7Y.br.com.navalbattle` e `/naval-battle/j/*`), não há cópia aqui. **Cuidados fixos:** nunca pôr domínio
   próprio (CNAME) em nenhum dos dois repos sem migrar os links (o 301 quebra a verificação); nenhum redirecionamento em
-  `/.well-known/` nem em `/naval-battle/j/`; a entitlement de Associated Domains só entra no
-  `iosApp.entitlements` depois de a capacidade estar ligada no App ID `br.com.navalbattle` (e com ela no
-  `REQUIRED_ENTITLEMENTS` do `ios-release`), senão o export assinado falha.
+  `/.well-known/` nem em `/naval-battle/j/`; a entitlement de Associated Domains (no
+  `iosApp.entitlements` e no `REQUIRED_ENTITLEMENTS` do `ios-release`, desde a 0.49.3) depende da capacidade ligada no
+  App ID `br.com.navalbattle`; sem ela o export assinado falha.
   **Entrega 3 (0.49.1): avisos e rodada diária.** As RPCs avisam pela fila de sempre (`async_notify` →
   `async_queue_push` → `push_outbox` + Edge `push`), em português: `async_joined` (quem criou: o amigo aceitou),
   `async_turn` (a vez passou; teto de 1 a cada `async_push_gap_minutes` = 30 por partida e destinatário, em

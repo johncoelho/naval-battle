@@ -9,6 +9,24 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.3] — 2026-11-29 · Link do convite abre o app no iPhone (#140)
+
+App 0.49.3 (versionCode 149). Refs #140. **Sem dependência nova, sem texto novo.** A capacidade Associated Domains foi
+ligada no App ID `br.com.navalbattle` em 29/11; o perfil é gerado na hora pela assinatura automática (chave da API).
+
+### Alterado
+- **iPhone:** `iosApp.entitlements` ganha `com.apple.developer.associated-domains` com `applinks:johncoelho.github.io`;
+  o link `https://johncoelho.github.io/naval-battle/j/?c=CODIGO8` abre o app direto (Universal Link).
+- **CI (`ios-release`):** `REQUIRED_ENTITLEMENTS` exige também `com.apple.developer.associated-domains`; sem ela no `.ipa`
+  assinado, nada vai à Apple.
+- **Banco (só arquivo):** semente de `async_min_version` em `supabase/async.sql` alinhada ao valor real, `0.49.1`.
+
+### Documentação
+- `docs/QA_TEST_PLAN.md`: ASYNC-23 roda na 0.49.3; pendência (2) para ligar `async_enabled` vira "ASYNC-23 verde".
+  README e MEMORY atualizados.
+
+---
+
 ## [0.49.2] — 2026-11-29 · Replay da mira da IA à vista no resultado (#139)
 
 App 0.49.2 (versionCode 148). Refs #139. **Sem dependência nova, sem texto novo** (os `BOT_REPLAY_*` e `BOT_BADGE` já

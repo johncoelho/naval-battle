@@ -513,12 +513,14 @@ Entrega 3 (0.49.1): avisos por push e rodada diária. Pré-requisitos, nesta ord
 (o arquivo `async.sql` inteiro; sobe `async_min_version` para 0.49.1), deploy da Edge `push` (lê `push_user_tokens`) e
 os dois aparelhos na 0.49.1 da Play. Os avisos são em português e só chegam a aparelho com 0.49.1 ou mais nova. Para
 ASYNC-05/07 o app de quem recebe fica fechado ou em segundo plano (com o app aberto o sistema não mostra o aviso; a
-lista e o selo se atualizam sozinhos). ASYNC-23 só depois da entitlement de Associated Domains (ver pendências).
+lista e o selo se atualizam sozinhos).
+
+Ajuste do iPhone (0.49.3): entitlement `applinks:johncoelho.github.io` no app e no `REQUIRED_ENTITLEMENTS` do
+`ios-release` (capacidade Associated Domains ligada no App ID em 29/11). ASYNC-23 roda com a 0.49.3 do TestFlight.
 
 **Pendências antes de `async_enabled = 'true'` (OK do John):** (1) certificado v3.2 da Play no `assetlinks.json` do
-repo `johncoelho.github.io` e `adb shell pm get-app-links` num Android 17; (2) capacidade Associated Domains no App ID
-`br.com.navalbattle`, entitlement `applinks:johncoelho.github.io` de volta e `com.apple.developer.associated-domains`
-no `REQUIRED_ENTITLEMENTS` do `ios-release` (ASYNC-23); (3) Play Console → Segurança dos dados e App Store Connect →
+repo `johncoelho.github.io` e `adb shell pm get-app-links` num Android 17; (2) ASYNC-23 verde no iPhone
+(Associated Domains ligada no App ID e entitlement no app desde a 0.49.3); (3) Play Console → Segurança dos dados e App Store Connect →
 rótulo de privacidade conferidos para nomes, frotas e tiros da partida por turnos; (4) `async_expire_due()` e
 `purge_async()` já rodando na rodada diária (passo 0 da skill `esteira`, desde a 0.49.1) para a política de privacidade
 valer.
@@ -548,7 +550,7 @@ valer.
 | ASYNC-20 | P1 | Na batalha: tocar casa repetida, tocar fora da vez, perder a rede no tiro | Casa repetida e fora da vez não mandam nada; sem rede aparece "Sem ligação" e o tiro não some nem duplica ao voltar (o servidor aceita o mesmo número uma vez só) |
 | ASYNC-21 | P1 | QA01 cancela um convite aberto; QA02 desiste de uma partida ativa (confirmação) | Convite vai para "Encerradas · Convite cancelado"; quem desistiu vê "Você desistiu", o outro "Vitória! Fulano desistiu", com a frota do adversário revelada; sem dobrões, milhas nem pontos |
 | ASYNC-22 | P2 | Link com código inválido, link `navalbattle://j?c=` digitado no navegador, página `j/` aberta no computador | Página mostra "código inválido"; o esquema abre o app; no computador só os botões das lojas |
-| ASYNC-23 | P2 | Entrega 3. iPhone (TestFlight): link no Notas/Mensagens e conferir `https://app-site-association.cdn-apple.com/a/v1/johncoelho.github.io` | O CDN da Apple devolve o arquivo com o app `G25AHMZJ7Y.br.com.navalbattle`; o toque abre o app direto. Se não abrir, a página mostra "Abrir no app" e o toque abre |
+| ASYNC-23 | P2 | 0.49.3. iPhone (TestFlight): link no Notas/Mensagens e conferir `https://app-site-association.cdn-apple.com/a/v1/johncoelho.github.io` | O CDN da Apple devolve o arquivo com o app `G25AHMZJ7Y.br.com.navalbattle`; o toque abre o app direto. Se não abrir, a página mostra "Abrir no app" e o toque abre |
 | ASYNC-24 | P2 | Voltar do sistema na lista, no convite pronto, na batalha e no posicionamento | Lista → Online; convite e batalha → lista; posicionamento desiste sem gravar nada |
 | ASYNC-25 | P2 | PT, EN e ES em todas as telas novas e na página `j/` (idioma do navegador) | Textos no idioma, sem chave crua nem corte |
 | ASYNC-26 | P1 | Ensaio `supabase/tests/async_push_ensaio.sql` (Release; antes da migração `async_push`, colado junto com `async.sql`) | Mensagem final sem `FALHOU`: só aparelho com 0.49.1 recebe (iPhone 0.49.0 da mesma conta fica de fora), "aceitou" não gasta o teto, "sua vez" com teto de 30 min por partida e destinatário, acerto não avisa, lembrete uma vez por prazo, expirou avisa só quem esperava, desistência e frota afundada avisam o outro, convite vencido avisa quem criou, funções internas sem acesso do app |

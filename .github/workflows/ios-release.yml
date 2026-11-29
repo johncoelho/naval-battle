@@ -295,8 +295,9 @@ jobs:
           IPA: ${{ steps.export.outputs.ipa }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           # entitlements obrigatórias, separadas por espaço: Entrar com a Apple (#13) precisa
-          # sobreviver à assinatura, senão o botão falha com o erro 1000 no aparelho.
-          REQUIRED_ENTITLEMENTS: "com.apple.developer.applesignin"
+          # sobreviver à assinatura, senão o botão falha com o erro 1000 no aparelho; Associated Domains (#140) é o
+          # Universal Link do convite da partida por turnos (applinks:johncoelho.github.io).
+          REQUIRED_ENTITLEMENTS: "com.apple.developer.applesignin com.apple.developer.associated-domains"
         run: |
           set -eo pipefail
           CHECK_DIR="$RUNNER_TEMP/ipa-check"
