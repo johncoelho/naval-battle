@@ -1,1 +1,1 @@
-Preparacao interna para um novo jeito de jogar com amigos, sem mudanca no jogo por enquanto. As partidas, a loja e o ranking seguem iguais. Pequenos ajustes de estabilidade.
+Preparacao interna para jogar com amigos por link; nada muda nas partidas por enquanto. A loja e o ranking seguem iguais.

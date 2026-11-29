@@ -9,6 +9,31 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.1] — 2026-11-29 · Partida por turnos com amigo: avisos e rodada diária (#140, entrega 3)
+
+App 0.49.1 (versionCode 147). Refs #140. **Sem dependência nova. Nada aparece para o jogador comum:** tudo segue atrás
+de `async_enabled = 'false'`. **Ordem antes do push:** ensaio `supabase/tests/async_push_ensaio.sql` verde (colado
+depois de `async.sql`), migração `async_push` (o `supabase/async.sql` inteiro, idempotente; sobe `async_min_version`
+para 0.49.1) e deploy da Edge `push`. **iPhone:** a entitlement de Associated Domains continua fora (o App ID ainda não
+tem a capacidade); ASYNC-23 segue pendente.
+
+### Adicionado
+- **Avisos da partida por turnos** (`supabase/async.sql`), pela fila de sempre (`push_outbox` + Edge `push`), em
+  português: "Desafio aceito" (`async_joined`, para quem criou), "Sua vez" (`async_turn`, quando o outro erra; no máximo
+  1 a cada 30 min por partida e destinatário), "Partida encerrada" (`async_finished`, para quem perdeu a frota ou venceu
+  por desistência; `async_expired`, para quem esperava o prazo do outro), "Desafio expirado" (`async_expired`, convite
+  sem resposta) e "Prazo acabando" (`async_reminder`, 24 h antes do fim do prazo, pela rodada diária). Funções internas
+  `async_notify`, `async_queue_push` e `push_user_tokens` (só a Edge lê); chave nova `async_remind_hours` = 24.
+- **Edge `push`:** linha com `user_id` e `min_version` vai só aos aparelhos daquela conta com a versão mínima
+  (`push_user_tokens`, mesma regra do aviso segmentado da #117).
+- **App:** `screenForPushKind` leva os cinco avisos à lista "Partidas por turnos" (menos no meio do posicionamento ou
+  da batalha por turnos); com o app aberto o aviso relê a lista, o selo e a batalha. `PushKindTest` e
+  `AsyncParityTest` (kinds do SQL iguais aos do app).
+- **Rodada diária:** `async_expire_due()` (vence, avisa e lembra) e `purge_async()` no passo 0 da skill `esteira` e do
+  `docs/ESTEIRA.md`.
+- **QA:** ASYNC-05 e ASYNC-07 detalhados, ASYNC-26 a ASYNC-30 e a lista de pendências para ligar `'true'`
+  (certificado v3.2 no `assetlinks.json`, Associated Domains, Segurança dos dados da Play e rótulo da App Store).
+
 ## [0.49.0] — 2026-11-28 · Partida por turnos com amigo: links e telas (#140, entrega 2)
 
 App 0.49.0 (versionCode 146). Refs #140. **Sem dependência nova. Nada aparece para o jogador comum:** tudo atrás de

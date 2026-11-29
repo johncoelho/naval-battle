@@ -736,13 +736,25 @@ imediata. Booleanos vindos do servidor no iOS são lidos com `(x as? Boolean) ?:
   `/.well-known/` nem em `/naval-battle/j/`; a entitlement de Associated Domains só entra no
   `iosApp.entitlements` depois de a capacidade estar ligada no App ID `br.com.navalbattle` (e com ela no
   `REQUIRED_ENTITLEMENTS` do `ios-release`), senão o export assinado falha.
+  **Entrega 3 (0.49.1): avisos e rodada diária.** As RPCs avisam pela fila de sempre (`async_notify` →
+  `async_queue_push` → `push_outbox` + Edge `push`), em português: `async_joined` (quem criou: o amigo aceitou),
+  `async_turn` (a vez passou; teto de 1 a cada `async_push_gap_minutes` = 30 por partida e destinatário, em
+  `host_push_at`/`guest_push_at`), `async_finished` (quem perdeu a frota ou venceu por desistência), `async_expired`
+  (quem esperava, ou quem criou o convite) e `async_reminder` (quem tem a vez, faltando menos de `async_remind_hours` =
+  24; só pela rodada diária, uma vez por prazo). A linha leva `user_id` **e** `min_version` = `async_min_version`
+  (0.49.1): a Edge lê os aparelhos da conta em `push_user_tokens` (mesma regra de versão do segmentado), então um
+  aparelho antigo da mesma conta não recebe aviso que não sabe abrir. No app, `screenForPushKind` leva os cinco
+  (`asyncPushKinds`) à lista, menos no meio do posicionamento ou da batalha por turnos (`asyncPushOpensList`); com o
+  app aberto o aviso relê a lista e a batalha. A rodada diária da esteira (passo 0) roda `async_expire_due()` (vence,
+  avisa e manda o lembrete) e `purge_async()`. Ensaio: `supabase/tests/async_push_ensaio.sql`.
 - Push: gatilhos gravam em `push_outbox`, `pg_net` chama a Edge Function `push`, que envia via
   FCM v1 (segredo `FCM_SERVICE_ACCOUNT` só nos secrets do Supabase) para Android e direto ao APNs
   (`api.push.apple.com`, JWT ES256 com os segredos Apple) para iPhone; 410 e `BadDeviceToken` marcam o token.
   Aviso segmentado (#117, `supabase/push_segment.sql`): `push_outbox.min_version`, `max_version_excl` e `platform`
   (nulos = todos); a Edge lê os tokens de `push_segment_tokens`, que usa a maior versão da conta em `device_checks`
   na plataforma do token (`app_version_at_least`). Versão desconhecida fica fora de `min_version` e entra em
-  `max_version_excl`; contas robô/Test Lab nunca recebem. Envio manual: `push_broadcast(título, texto, kind, min, max_excl, plataforma)`.
+  `max_version_excl`; contas robô/Test Lab nunca recebem. Aviso de uma conta com versão mínima (#140, `user_id` e
+  `min_version` preenchidos): a Edge lê `push_user_tokens(conta, min)` (`supabase/async.sql`). Envio manual: `push_broadcast(título, texto, kind, min, max_excl, plataforma)`.
 - Conferência de instalação (`supabase/push_check.sql`, #26): `push_check_run()` chama a Edge
   `push-check`, que pede ao FCM uma validação sem entrega (`validate_only`) para cada aparelho e grava
   `check_status`; pula os já `unregistered` e confere em lotes de 10. Relatório só da lista da Play:

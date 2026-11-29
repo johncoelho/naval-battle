@@ -1,5 +1,6 @@
 package br.com.navalbattle.game
 
+import br.com.navalbattle.asyncPushKinds
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -72,5 +73,16 @@ class AsyncParityTest {
             Regex("then '([a-z_]+)' else '([a-z_]+)' end").findAll(sql).flatMap { it.groupValues.drop(1) }.toSet()
         assertTrue(sent.isNotEmpty())
         assertEquals(emptySet(), sent - known, "status do SQL sem AsyncReply")
+    }
+
+    @Test
+    fun avisosDoServidorConhecidosPeloApp() {
+        val sql = asyncSql()
+        // o kind de cada "perform public.async_notify(..., 'async_x', ...)" abre a lista no app (screenForPushKind)
+        val kinds = sql.split("perform public.async_notify(").drop(1)
+            .mapNotNull { Regex("'(async_[a-z]+)'").find(it.substringBefore(";"))?.groupValues?.get(1) }
+            .toSet()
+        assertEquals(asyncPushKinds, kinds, "kinds de push do SQL x asyncPushKinds")
+        assertTrue(sql.contains("('async_push_gap_minutes', '30')"), "teto de 1 aviso a cada 30 min")
     }
 }

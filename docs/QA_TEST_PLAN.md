@@ -508,6 +508,21 @@ Entrega 2 (0.49.0): telas, links e página `j/`. Pré-requisitos: migração `as
 como sempre). ASYNC-05 (avisos), ASYNC-07 (teto de push) e ASYNC-23 (Universal Link no iPhone) ficam para a entrega 3; até lá a vez do outro aparece ao abrir a
 partida, ao voltar do segundo plano e a cada 10 s com a tela aberta.
 
+Entrega 3 (0.49.1): avisos por push e rodada diária. Pré-requisitos, nesta ordem: ensaio
+`supabase/tests/async_push_ensaio.sql` verde (colado junto com `async.sql` antes da migração), migração `async_push`
+(o arquivo `async.sql` inteiro; sobe `async_min_version` para 0.49.1), deploy da Edge `push` (lê `push_user_tokens`) e
+os dois aparelhos na 0.49.1 da Play. Os avisos são em português e só chegam a aparelho com 0.49.1 ou mais nova. Para
+ASYNC-05/07 o app de quem recebe fica fechado ou em segundo plano (com o app aberto o sistema não mostra o aviso; a
+lista e o selo se atualizam sozinhos). ASYNC-23 só depois da entitlement de Associated Domains (ver pendências).
+
+**Pendências antes de `async_enabled = 'true'` (OK do John):** (1) certificado v3.2 da Play no `assetlinks.json` do
+repo `johncoelho.github.io` e `adb shell pm get-app-links` num Android 17; (2) capacidade Associated Domains no App ID
+`br.com.navalbattle`, entitlement `applinks:johncoelho.github.io` de volta e `com.apple.developer.associated-domains`
+no `REQUIRED_ENTITLEMENTS` do `ios-release` (ASYNC-23); (3) Play Console → Segurança dos dados e App Store Connect →
+rótulo de privacidade conferidos para nomes, frotas e tiros da partida por turnos; (4) `async_expire_due()` e
+`purge_async()` já rodando na rodada diária (passo 0 da skill `esteira`, desde a 0.49.1) para a política de privacidade
+valer.
+
 | ID | P | Passos | Esperado |
 |---|---|---|---|
 | ASYNC-01 | P1 | Ensaio `supabase/tests/async_ensaio.sql` (Release; antes da migração, colado junto com `async.sql`) | Mensagem final sem `FALHOU`: frota validada no servidor, quem entra atira primeiro, acerto joga de novo e erro passa a vez (sequência `miss,hit,hit,sunk,miss`, a mesma do `AsyncRulesTest`), reenvio idempotente, terceiro e anon sem leitura, frota negada pela REST e pela RPC até o fim, prazo vencido sem mexer em dobrões, limites, tentativas e direitos |
@@ -515,9 +530,9 @@ partida, ao voltar do segundo plano e a cada 10 s com a tela aberta.
 | ASYNC-02 | P1 | A cria, compartilha pelo WhatsApp; B com o app abre o link | Entra direto (Android e iPhone) |
 | ASYNC-03 | P1 | B sem o app abre o link | Vai à loja certa; instala, toca de novo e entra |
 | ASYNC-04 | P1 | B com app antigo abre o link | Leva a Atualizar, não entra |
-| ASYNC-05 | P1 | A offline; B entra e atira | A recebe "aceitou" e "sua vez" |
+| ASYNC-05 | P1 | QA01 cria e fecha o app; QA02 entra e erra o primeiro tiro | QA01 recebe "Desafio aceito" e "Sua vez"; tocar em qualquer um abre "Partidas por turnos" com a partida em "Sua vez". No banco: `push_outbox` com `kind` `async_joined` e `async_turn`, `min_version` 0.49.1 |
 | ASYNC-06 | P1 | Acertar e errar na partida por turnos | Acerto joga de novo, erro passa a vez, igual ao tempo real |
-| ASYNC-07 | P2 | Dois erros em menos de 30 min | Um aviso só |
+| ASYNC-07 | P2 | QA02 erra, QA01 erra, QA02 erra de novo, tudo em menos de 30 min (QA01 com o app fechado) | QA01 recebe um "Sua vez" só; depois de 30 min do primeiro, o próximo erro de QA02 avisa de novo |
 | ASYNC-08 | P1 | Fechar e reabrir o app | Estado e prazo iguais |
 | ASYNC-09 | P1 | Prazo vencido (forçado no banco) | Expira com motivo `timeout`, saldo igual, quem esperava é avisado |
 | ASYNC-10 | P1 | Fim da partida | Sem Elo, ranking ou dobrões; frota do adversário revelada só no fim |
@@ -536,6 +551,11 @@ partida, ao voltar do segundo plano e a cada 10 s com a tela aberta.
 | ASYNC-23 | P2 | Entrega 3. iPhone (TestFlight): link no Notas/Mensagens e conferir `https://app-site-association.cdn-apple.com/a/v1/johncoelho.github.io` | O CDN da Apple devolve o arquivo com o app `G25AHMZJ7Y.br.com.navalbattle`; o toque abre o app direto. Se não abrir, a página mostra "Abrir no app" e o toque abre |
 | ASYNC-24 | P2 | Voltar do sistema na lista, no convite pronto, na batalha e no posicionamento | Lista → Online; convite e batalha → lista; posicionamento desiste sem gravar nada |
 | ASYNC-25 | P2 | PT, EN e ES em todas as telas novas e na página `j/` (idioma do navegador) | Textos no idioma, sem chave crua nem corte |
+| ASYNC-26 | P1 | Ensaio `supabase/tests/async_push_ensaio.sql` (Release; antes da migração `async_push`, colado junto com `async.sql`) | Mensagem final sem `FALHOU`: só aparelho com 0.49.1 recebe (iPhone 0.49.0 da mesma conta fica de fora), "aceitou" não gasta o teto, "sua vez" com teto de 30 min por partida e destinatário, acerto não avisa, lembrete uma vez por prazo, expirou avisa só quem esperava, desistência e frota afundada avisam o outro, convite vencido avisa quem criou, funções internas sem acesso do app |
+| ASYNC-27 | P1 | Com o app aberto em outra tela, o outro jogador erra | Sem aviso do sistema; o selo "Sua vez" do deque e a lista se atualizam; na batalha aberta o mar se atualiza |
+| ASYNC-28 | P2 | Tocar no aviso no meio do posicionamento de um desafio novo | Continua no posicionamento (a frota não se perde); a lista é relida em segundo plano |
+| ASYNC-29 | P2 | Forçar no banco `turn_deadline = now() + 10 h` e `host_push_at`/`guest_push_at` de quem tem a vez para 2 dias atrás; rodar `select public.async_expire_due();` duas vezes | Quem tem a vez recebe "Prazo acabando" uma vez só |
+| ASYNC-30 | P2 | Desistir (QA01) e, noutra partida, afundar a frota toda (QA02); deixar um convite vencer (forçado no banco + `async_expire_due()`) | Quem venceu por desistência e quem perdeu a frota recebem "Partida encerrada"; quem criou o convite recebe "Desafio expirado" |
 
 ## 12. Economia, loja e personalização
 

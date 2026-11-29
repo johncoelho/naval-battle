@@ -1,7 +1,9 @@
 -- Partida por turnos com amigo via link (#140). Entrega 1: banco e regras. Rode depois de schema.sql,
 -- economy.sql (brt_today, config_int), safety.sql (blocked_between, suspended_until), test_accounts.sql
--- (is_qa_account) e dobroes.sql (app_version_at_least). Idempotente. Migração: `async_matches`
--- (mesmo conteúdo).
+-- (is_qa_account, is_robot_account, device_checks), dobroes.sql (app_version_at_least), push.sql (push_tokens,
+-- push_outbox, pg_net), push_check.sql (check_status) e push_segment.sql (push_outbox.min_version).
+-- Idempotente. Migrações: `async_matches` (entrega 1), `async_status` (entrega 2) e `async_push`
+-- (entrega 3: o arquivo inteiro, que pode rodar de novo sem perder nada).
 --
 -- Desenho do Tech Lead (comentário da #140, 25/11) e decisões do John (25/11): só o modo Clássico na
 -- 1ª versão; expiração sem pg_cron (verificada ao abrir a partida e na rodada diária da esteira); sem
@@ -23,9 +25,20 @@
 --    (desligar não deixa ninguém preso numa partida congelada).
 --  * Expiração sem pg_cron: async_expire_row vence o prazo de uma partida; as RPCs a chamam antes de
 --    responder (quem abre nunca vê partida vencida como viva). async_expire_due() e purge_async() são
---    da rodada diária da esteira (a mudança na skill entra na entrega 3). Avisos por push
---    (async_turn, async_joined, async_expired, teto de 1 a cada 30 min) também são da entrega 3: as
---    colunas host_push_at/guest_push_at já nascem aqui para não precisar de outra migração de tabela.
+--    da rodada diária da esteira (passo 0 da skill esteira, desde a entrega 3).
+--  * Avisos por push (entrega 3, 0.49.1), pela fila de sempre (push_outbox + Edge `push`), em português
+--    como os demais avisos do servidor e só para aparelhos com async_min_version ou mais nova
+--    (push_user_tokens; o aparelho antigo da mesma conta não recebe aviso que não sabe abrir):
+--      async_joined   quem criou: o amigo aceitou (não gasta o teto: o aviso de "sua vez" pode vir logo
+--                     depois do 1º erro de quem entrou)
+--      async_turn     o adversário errou e a vez passou; teto de 1 a cada async_push_gap_minutes (30)
+--                     por partida e por destinatário (host_push_at/guest_push_at)
+--      async_finished quem perdeu (frota afundada) ou quem venceu por desistência; ignora o teto
+--      async_expired  quem esperava (o prazo do outro venceu) ou quem criou (convite sem resposta); ignora o teto
+--      async_reminder quem tem a vez, quando falta menos de async_remind_hours (24) para o prazo; sai só da
+--                     rodada diária (async_expire_due), uma vez por prazo
+--    Sem pg_cron: o aviso de "expirou" sai quando alguém abre a partida ou na rodada diária (até um dia
+--    de atraso); o estado mostrado é sempre o certo.
 --  * Ordem de locks: async:<uid> (advisory, só ao criar e ao entrar) e depois a linha da partida.
 
 insert into public.app_config (key, value) values
@@ -36,8 +49,12 @@ insert into public.app_config (key, value) values
   ('async_max_active', '10'),
   ('async_max_open', '3'),
   ('async_tries_per_day', '20'),
-  ('async_retention_days', '30')
+  ('async_retention_days', '30'),
+  ('async_remind_hours', '24')
 on conflict (key) do nothing;
+
+-- entrega 3: as RPCs (e os avisos) só para a versão que sabe abrir o push da partida por turnos
+update public.app_config set value = '0.49.1' where key = 'async_min_version' and value = '0.49.0';
 
 -- ------------------------------------------------------------------ tabelas
 
@@ -204,7 +221,7 @@ revoke all on function public.async_fleet_valid(text) from public, anon, authent
 -- Vence o prazo de uma partida, se for a hora. Devolve o status final (null = não existe).
 -- Ativa sem tiro de quem tinha a vez: 'expired', 'timeout', timed_out_user = quem tinha a vez, sem
 -- vencedor (casual, sem pontos). Convite sem convidado no prazo: 'expired', 'invite_expired'.
--- Entrega 3: aviso a quem esperava (async_expired) sai daqui.
+-- Avisa (async_expired, sem teto) quem esperava: o adversário de quem deixou vencer, ou quem criou o convite.
 create or replace function public.async_expire_row(p_id uuid)
 returns text language plpgsql security definer set search_path = public as $$
 declare
@@ -219,12 +236,20 @@ begin
        set status = 'expired', end_reason = 'timeout', timed_out_user = rm.turn_user, turn_user = null,
            finished_at = now(), updated_at = now()
      where am.id = p_id;
+    perform public.async_notify(p_id,
+      case when rm.turn_user = rm.host_id then rm.guest_id else rm.host_id end,
+      'async_expired', 'Partida encerrada',
+      'O prazo de ' || coalesce(case when rm.turn_user = rm.host_id then rm.host_name else rm.guest_name end, 'seu amigo')
+        || ' acabou e a partida terminou sem vencedor.',
+      false);
     return 'expired';
   elsif rm.status = 'open' and rm.turn_deadline <= now() then
     update public.async_matches am
        set status = 'expired', end_reason = 'invite_expired', turn_user = null,
            finished_at = now(), updated_at = now()
      where am.id = p_id;
+    perform public.async_notify(p_id, rm.host_id, 'async_expired', 'Desafio expirado',
+      'Ninguém aceitou seu desafio a tempo. Crie outro quando quiser.', false);
     return 'expired';
   end if;
   return rm.status;
@@ -271,6 +296,89 @@ returns boolean language sql stable security definer set search_path = public as
   select coalesce((select p.suspended_until > now() from public.profiles p where p.id = p_user), false);
 $$;
 revoke all on function public.async_suspended(uuid) from public, anon, authenticated;
+
+-- ------------------------------------------------------------------ avisos (entrega 3)
+
+-- Aparelhos de UMA conta que sabem abrir o aviso: versão do token (a maior da conta em device_checks na
+-- mesma plataforma, a regra de push_segment_tokens da #117) >= p_min; versão desconhecida fica de fora.
+-- A Edge `push` lê por aqui as linhas de push_outbox com user_id e min_version. Robô nunca recebe.
+create or replace function public.push_user_tokens(p_user uuid, p_min text)
+returns table (token text, platform text)
+language sql stable security definer set search_path = public as $$
+  select t.token, t.platform
+    from public.push_tokens t
+    left join lateral (
+      select (array_agg(d.app_version order by string_to_array(d.app_version, '.')::int[] desc))[1] as v
+        from public.device_checks d
+       where d.user_id = t.user_id
+         and d.platform = t.platform
+         and d.app_version ~ '^[0-9]+(\.[0-9]+)*$'
+    ) ver on true
+   where t.user_id = p_user
+     and t.platform in ('android', 'ios')
+     and (t.check_status is null or t.check_status <> 'unregistered')
+     and (p_min is null or (ver.v is not null and public.app_version_at_least(ver.v, p_min)))
+     and not public.is_robot_account(p_user)
+$$;
+revoke all on function public.push_user_tokens(uuid, text) from public, anon, authenticated;
+grant execute on function public.push_user_tokens(uuid, text) to service_role;
+
+-- Enfileira um aviso para uma conta, só para os aparelhos com async_min_version ou mais nova, e chama a
+-- Edge `push` (como queue_push). Sem aparelho que saiba abrir, não grava nada. Devolve se enfileirou.
+-- Push nunca derruba a jogada que o disparou.
+create or replace function public.async_queue_push(p_user uuid, p_kind text, p_title text, p_body text)
+returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_min text := (select a.value from public.app_config a where a.key = 'async_min_version');
+  v_id bigint;
+begin
+  if p_user is null or not exists (select 1 from public.push_user_tokens(p_user, v_min)) then
+    return false;
+  end if;
+  insert into public.push_outbox (user_id, kind, title, body, min_version)
+  values (p_user, p_kind, p_title, p_body, v_min)
+  returning id into v_id;
+  perform net.http_post(
+    url     := 'https://cwtslesnthbenxswdcbv.supabase.co/functions/v1/push',
+    body    := jsonb_build_object('id', v_id),
+    headers := jsonb_build_object('Content-Type', 'application/json'),
+    timeout_milliseconds := 30000
+  );
+  return true;
+exception when others then
+  return false;
+end $$;
+revoke all on function public.async_queue_push(uuid, text, text, text) from public, anon, authenticated;
+
+-- Aviso de uma partida para um dos dois. p_gap = respeita o teto de async_push_gap_minutes (30) por
+-- partida e por destinatário e marca a hora (host_push_at/guest_push_at); sem p_gap, envia sempre e não
+-- mexe no teto. Devolve se enfileirou.
+create or replace function public.async_notify(p_match uuid, p_to uuid, p_kind text, p_title text, p_body text,
+                                               p_gap boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  rm public.async_matches%rowtype;
+  last_at timestamptz;
+begin
+  select * into rm from public.async_matches am where am.id = p_match;
+  if rm.id is null or p_to is null or (p_to <> rm.host_id and p_to is distinct from rm.guest_id) then
+    return false;
+  end if;
+  if p_gap then
+    last_at := case when p_to = rm.host_id then rm.host_push_at else rm.guest_push_at end;
+    if last_at is not null
+       and last_at > now() - make_interval(mins => public.config_int('async_push_gap_minutes', 30)) then
+      return false;
+    end if;
+    update public.async_matches am
+       set host_push_at = case when p_to = am.host_id then now() else am.host_push_at end,
+           guest_push_at = case when p_to = am.guest_id then now() else am.guest_push_at end
+     where am.id = p_match;
+  end if;
+  return public.async_queue_push(p_to, p_kind, p_title, p_body);
+end $$;
+revoke all on function public.async_notify(uuid, uuid, text, text, text, boolean) from public, anon, authenticated;
 
 -- ------------------------------------------------------------------ RPCs
 
@@ -461,7 +569,9 @@ begin
          updated_at = now()
    where am.id = rm.id;
   insert into public.async_fleets (match_id, user_id, ships) values (rm.id, uid, p_fleet);
-  -- entrega 3: aviso "Fulano aceitou seu desafio" (async_joined) para quem criou
+  -- quem criou fica sabendo (sem gastar o teto: o "sua vez" pode vir logo depois do 1º erro de quem entrou)
+  perform public.async_notify(rm.id, rm.host_id, 'async_joined', 'Desafio aceito',
+    coalesce(my_name, 'Seu amigo') || ' aceitou seu desafio. Toque para acompanhar a partida.', false);
   return query select 'ok'::text, rm.id;
 end $$;
 revoke all on function public.async_join(text, text, text) from public, anon;
@@ -584,6 +694,9 @@ begin
        set shot_seq = p_seq, status = 'finished', end_reason = 'sunk_all', winner_id = uid,
            turn_user = null, turn_deadline = null, finished_at = now(), updated_at = now()
      where am.id = rm.id;
+    perform public.async_notify(rm.id, opp, 'async_finished', 'Partida encerrada',
+      coalesce(case when rm.host_id = uid then rm.host_name else rm.guest_name end, 'Seu amigo')
+        || ' afundou toda a sua frota. Toque para ver o resultado.', false);
     return query select 'ok'::text, res, case when res = 'sunk' then hit_ship end, cells, p_seq,
                         false, null::timestamptz, 'finished'::text, true;
     return;
@@ -596,7 +709,12 @@ begin
          turn_deadline = now() + make_interval(hours => public.config_int('async_turn_hours', 72)),
          updated_at = now()
    where am.id = rm.id;
-  -- entrega 3: aviso "sua vez" (async_turn) para o adversário quando a vez passou, com o teto de push
+  -- a vez passou: avisa o adversário, no máximo 1 aviso a cada async_push_gap_minutes por partida
+  if next_turn = opp then
+    perform public.async_notify(rm.id, opp, 'async_turn', 'Sua vez',
+      coalesce(case when rm.host_id = uid then rm.host_name else rm.guest_name end, 'Seu amigo')
+        || ' errou o tiro. Agora é a sua vez de atirar.', true);
+  end if;
   return query
     select 'ok'::text, res, case when res = 'sunk' then hit_ship end, cells, p_seq,
            next_turn = uid, am.turn_deadline, 'active'::text, null::boolean
@@ -710,6 +828,10 @@ begin
          winner_id = case when rm.host_id = uid then rm.guest_id else rm.host_id end,
          turn_user = null, turn_deadline = null, finished_at = now(), updated_at = now()
    where am.id = rm.id;
+  perform public.async_notify(rm.id, case when rm.host_id = uid then rm.guest_id else rm.host_id end,
+    'async_finished', 'Partida encerrada',
+    coalesce(case when rm.host_id = uid then rm.host_name else rm.guest_name end, 'Seu amigo')
+      || ' desistiu da partida. A vitória é sua.', false);
   return query select 'ok'::text;
 end $$;
 revoke all on function public.async_resign(uuid) from public, anon;
@@ -797,14 +919,40 @@ grant execute on function public.async_status(text) to authenticated;
 
 -- ------------------------------------------------------------------ rodada diária (esteira)
 
--- Vence todas as partidas com prazo passado (quem não abriu o app também). Devolve quantas venceram.
--- Só pelo SQL (rodada diária da esteira); nenhum cliente chama.
+-- Vence todas as partidas com prazo passado (quem não abriu o app também) e avisa quem tem a vez com o
+-- prazo acabando (async_reminder: falta menos de async_remind_hours). Devolve quantas venceram.
+-- Só pelo SQL (rodada diária da esteira); nenhum cliente chama. O lembrete sai uma vez por prazo: depois
+-- dele a hora do último aviso (host_push_at/guest_push_at) já cai dentro da janela; um tiro renova o
+-- prazo e libera o próximo.
 create or replace function public.async_expire_due(p_limit integer default 500)
 returns integer language plpgsql security definer set search_path = public as $$
 declare
   r record;
   n integer := 0;
+  win interval := make_interval(hours => public.config_int('async_remind_hours', 24));
 begin
+  for r in
+    select am.id, am.turn_user, am.host_id, am.host_name, am.guest_name
+      from public.async_matches am
+     where am.status = 'active'
+       and am.turn_deadline > now() and am.turn_deadline <= now() + win
+       and coalesce(case when am.turn_user = am.host_id then am.host_push_at else am.guest_push_at end,
+                    '-infinity'::timestamptz) < am.turn_deadline - win
+     order by am.turn_deadline
+     limit greatest(coalesce(p_limit, 500), 1)
+     for update skip locked
+  loop
+    update public.async_matches am
+       set host_push_at = case when r.turn_user = am.host_id then now() else am.host_push_at end,
+           guest_push_at = case when r.turn_user = am.guest_id then now() else am.guest_push_at end
+     where am.id = r.id;
+    perform public.async_notify(r.id, r.turn_user, 'async_reminder', 'Prazo acabando',
+      'Sua jogada contra '
+        || coalesce(case when r.turn_user = r.host_id then r.guest_name else r.host_name end, 'seu amigo')
+        || ' vence em menos de ' || public.config_int('async_remind_hours', 24)
+        || ' h. Depois disso a partida termina sem vencedor.', false);
+  end loop;
+
   for r in
     select am.id from public.async_matches am
      where am.status in ('open', 'active') and am.turn_deadline <= now()

@@ -120,8 +120,15 @@ Deno.serve(async (req) => {
   // Aviso segmentado (#117: min_version, max_version_excl ou platform preenchidos): a seleção vem do banco
   // (push_segment_tokens, supabase/push_segment.sql), que cruza a versão em device_checks. Sem filtro: caminho de sempre.
   const segmentado = !msg.user_id && (msg.min_version || msg.max_version_excl || msg.platform);
+  // Aviso de UMA conta só para os aparelhos com versão mínima (#140, partida por turnos): a seleção vem de
+  // push_user_tokens (supabase/async.sql), com a mesma regra de versão do segmentado.
+  const contaComVersao = msg.user_id && msg.min_version;
   let all: { token: string; platform: string }[] | null;
-  if (segmentado) {
+  if (contaComVersao) {
+    const r = await sb.rpc("push_user_tokens", { p_user: msg.user_id, p_min: msg.min_version });
+    if (r.error) return finish("user segment error");
+    all = r.data;
+  } else if (segmentado) {
     const r = await sb.rpc("push_segment_tokens", {
       p_min: msg.min_version, p_max_excl: msg.max_version_excl, p_platform: msg.platform,
     });

@@ -283,8 +283,19 @@ internal fun asyncBackTarget(screen: Screen): Screen? = when (screen) {
 /** Tela que o toque num push abre, pelo `kind` que a Edge Function manda (#19); nulo = só abre o jogo. */
 internal fun screenForPushKind(kind: String): Screen? = when (kind) {
     "friend_online" -> Screen.FRIENDS
+    in asyncPushKinds -> Screen.ASYNC_LIST
     else -> null
 }
+
+/** Avisos da partida por turnos (#140), gravados pelas funções de supabase/async.sql. */
+internal val asyncPushKinds = setOf("async_joined", "async_turn", "async_finished", "async_expired", "async_reminder")
+
+/**
+ * Push da partida por turnos tocado: leva à lista, menos no meio do posicionamento (perderia a frota) ou
+ * de uma batalha por turnos (ela já se atualiza sozinha).
+ */
+internal fun asyncPushOpensList(current: Screen): Boolean =
+    current != Screen.ASYNC_PLACEMENT && current != Screen.ASYNC_BATTLE
 
 /** Chave (no Prefs do aparelho) dos tokens de dobrões já somados (#15). */
 /** Prefixo do alvo de seguranca que e o adversario virtual (#112): nunca vai ao servidor. */
@@ -4326,6 +4337,11 @@ fun App() {
     LaunchedEffect(Unit) {
         PushInbox.events.collect { kind ->
             if (kind.startsWith("friend")) state.refreshFriendships()
+            // partida por turnos (#140): relê a lista (selo "sua vez") e a batalha aberta
+            if (kind in asyncPushKinds) {
+                state.async.refreshList()
+                state.async.view?.let { if (state.screen == Screen.ASYNC_BATTLE) state.async.refreshMatch(it.matchId) }
+            }
         }
     }
 
@@ -4339,8 +4355,12 @@ fun App() {
         state.logFunnel(FunnelAction.pushOpened(kind))
         val target = screenForPushKind(kind) ?: return@LaunchedEffect
         if (state.match == null && state.profile.signedIn) {
-            state.screen = target
-            state.refreshFriendships()
+            if (target == Screen.ASYNC_LIST) {
+                if (asyncPushOpensList(state.screen)) state.async.openList() else state.async.refreshList()
+            } else {
+                state.screen = target
+                state.refreshFriendships()
+            }
         }
     }
 
