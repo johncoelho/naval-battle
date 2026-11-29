@@ -1,1 +1,1 @@
-Preparacao interna para jogar com amigos por link; nada muda nas partidas por enquanto. A loja e o ranking seguem iguais.
+Replay da mira do adversario virtual agora aparece logo abaixo da carta da batalha, no resultado da partida rapida contra o bot, sem precisar rolar ate o fim da tela. Revanche e partida rapida passam a montar a partida do mesmo jeito. Ajustes internos e correcoes menores.

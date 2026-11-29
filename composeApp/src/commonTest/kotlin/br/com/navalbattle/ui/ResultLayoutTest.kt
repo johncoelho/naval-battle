@@ -27,4 +27,13 @@ class ResultLayoutTest {
         assertFalse(ResultSection.CHART in s)
         assertFalse(ResultSection.COMPARISON in s)
     }
+
+    @Test
+    fun replayFicaLogoAbaixoDaCartaSoQuandoPedido() {
+        val com = resultSections(local = false, online = true, replay = true)
+        assertEquals(com.indexOf(ResultSection.CHART) + 1, com.indexOf(ResultSection.REPLAY))
+        assertFalse(ResultSection.REPLAY in resultSections(local = false, online = true))
+        assertFalse(ResultSection.REPLAY in resultSections(local = true, online = false, replay = true))
+        assertFalse(ResultSection.REPLAY in resultSections(local = false, online = false, replay = true))
+    }
 }

@@ -19,3 +19,6 @@
 - **Botão Entrar com a Apple (#13).** O botão oficial da Apple e as duas exceções (princípio 2: logotipo desenhado pelo
   sistema; princípio 3: fundo branco fora da paleta) estão em `docs/DESIGN_SYSTEM.md`; o artefato Claude Design ainda
   precisa registrá-las.
+
+- **Selo Adversário virtual e replay da mira (#139, 0.49.2).** Estão em `docs/DESIGN_SYSTEM.md`, mas o artefato Claude Design
+  `Naval Battle Command HUD` ainda precisa receber o selo (`BotBadge`) e o replay (`BotReplayPanel`) (skill `design-system`, passo 3).

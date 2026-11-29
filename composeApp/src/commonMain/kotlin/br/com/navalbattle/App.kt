@@ -198,6 +198,7 @@ import br.com.navalbattle.game.BotLevel
 import br.com.navalbattle.game.BotPersonas
 import br.com.navalbattle.game.BotProfile
 import br.com.navalbattle.game.BotRules
+import br.com.navalbattle.game.BotReplay
 import br.com.navalbattle.game.UpdatePrompt
 import br.com.navalbattle.game.Wallet
 import br.com.navalbattle.game.PremioState
@@ -1359,7 +1360,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
         botReported = false
         botSession = BotSession(botId, start.ranked, persona)
         GameMode.entries.firstOrNull { it.name == roomMode }?.let { mode = it }
-        match = Match(mode, Opponent.AI, bot = BotProfile(persona, BotLevel.of(start.level)))
+        match = BotReplay.newBotMatch(mode, persona, start.level)
         // ficha do "adversario encontrado" (#112): perto do nivel do jogador, igual a de um humano, sem rotulo
         if (start.ranked) uiScope?.launch { loadRankBefore() }
         // pontos da ficha = os do adversario sorteado pelo servidor (bot_rating), sem esperar rede
@@ -3815,7 +3816,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
         rankBefore = null
         botReported = false
         botSession = BotSession(id, start.ranked, bot.name)
-        match = Match(old.mode, Opponent.AI, bot = BotProfile(bot.name, BotLevel.of(start.level)))
+        match = BotReplay.newBotMatch(old.mode, bot.name, start.level)
         val look = BotPersonas.look(bot.name, BotLevel.of(start.level), profile.xp, start.rating, exact = true)
         botOpponentProfile = OpponentProfile(bot.name, "", look.avatarId, look.xp, look.rating, BotPersonas.countryOf(bot.name))
         botOpponentRanked = start.ranked

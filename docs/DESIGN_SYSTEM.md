@@ -94,6 +94,14 @@ voltar do sistema faz o mesmo). Sem arte. Só Android. Entra por cima do `Season
 **Cantos retos em tudo.** Círculo só em selo numérico, avatar e indicador de status. Sem
 sombra: profundidade vem de superfície mais clara + borda.
 
+### Selo "Adversário virtual" e replay da mira (#139)
+
+Sem token nem componente novo. **Selo** (`BotBadge`, só no resultado e no placar local da partida; nunca no popup
+"Adversário encontrado"): `NavalType.monoSmall`, cor `Naval.muted`, borda 1dp `Naval.line`, cantos retos. **Replay**
+(`BotReplayPanel`, seção `REPLAY` logo abaixo da carta da batalha): `SectionHead` + `BoardView` estático (`showShips`,
+`sweep = false`, `markTint` do inimigo) + `SecondaryButton` para ver/sair; um tiro a cada 450 ms por um único
+`LaunchedEffect`, sem animação por célula, partícula nem som. Texto sem absolutos sobre o que a IA "vê".
+
 ### Cartão de pacote da loja (Dobrões, #15)
 
 - **Vitrine paga**: cartão com arte grande sobre brilho dourado (`Brush.radialGradient` de âmbar a

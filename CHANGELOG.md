@@ -9,6 +9,28 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.2] — 2026-11-29 · Replay da mira da IA à vista no resultado (#139)
+
+App 0.49.2 (versionCode 148). Refs #139. **Sem dependência nova, sem texto novo** (os `BOT_REPLAY_*` e `BOT_BADGE` já
+existiam em PT/EN/ES). O QA da 0.48.8 não achou o replay porque ele era o último bloco da coluna rolável, depois de
+ranking, milhas e relatório de carreira; o código já gravava os tiros da IA.
+
+### Alterado
+- **Resultado da partida contra o adversário virtual:** o "Ver replay da mira" fica logo abaixo da carta da batalha
+  (nova seção `ResultSection.REPLAY` em `ui/ResultLayout.kt`), sem rolar até o fim. Só online/bot, nunca em local ou solo.
+- **Partida rápida e revanche:** montadas por `BotReplay.newBotMatch` (uma fábrica só), para o teste exercitar a mesma
+  rota do app.
+
+### Testes
+- `BotReplayTest`: partida pela fábrica grava `aiShotLog.size == enemyShots > 0` e oferece o painel; revanche também;
+  abandono do adversário e treino sem persona não oferecem. `ResultLayoutTest`: REPLAY só com `replay = true` e só online.
+
+### Documentação
+- `docs/DESIGN_SYSTEM.md` registra o selo e o replay (sem token nem componente novo); `docs/design-system/PENDENCIAS.md`
+  anota que o artefato Claude Design precisa dos dois.
+
+---
+
 ## [0.49.1] — 2026-11-29 · Partida por turnos com amigo: avisos e rodada diária (#140, entrega 3)
 
 App 0.49.1 (versionCode 147). Refs #140. **Sem dependência nova. Nada aparece para o jogador comum:** tudo segue atrás

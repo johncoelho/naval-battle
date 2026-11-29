@@ -80,4 +80,37 @@ class BotReplayTest {
             a.fireAt(c1); b.fireAt(c2)
         }
     }
+
+    // regressao #139: a partida criada pela mesma fabrica do app (partida rapida e revanche) grava os tiros da IA
+    private fun playedByApp(match: Match): Match {
+        match.confirmPlacement()
+        var guard = 0
+        while (match.phase == Phase.BATTLE && guard++ < 1_000) {
+            if (match.turnOwner == Side.PLAYER) match.fireRandom() else match.enemyTurn()
+        }
+        assertEquals(Phase.RESULT, match.phase)
+        return match
+    }
+
+    @Test fun partidaRapidaPelaFabricaDoAppGravaOsTirosEOferecePainel() {
+        val m = playedByApp(BotReplay.newBotMatch(GameMode.CLASSIC, "VentoNorte", "medium", Random(5)))
+        assertTrue(m.enemyShots > 0)
+        assertEquals(m.enemyShots, m.aiShotLog.size)
+        assertTrue(BotReplay.offered(m))
+    }
+
+    @Test fun revanchePelaFabricaTambemGravaOsTiros() {
+        val m = playedByApp(BotReplay.newBotMatch(GameMode.CLASSIC, "VentoNorte", "hard", Random(9)))
+        assertEquals(m.enemyShots, m.aiShotLog.size)
+        assertTrue(BotReplay.offered(m))
+    }
+
+    @Test fun semReplayEmAbandonoDoAdversarioEmTreinoSemPersona() {
+        val ausente = BotReplay.newBotMatch(GameMode.CLASSIC, "VentoNorte", "medium", Random(2))
+        ausente.confirmPlacement()
+        ausente.enemyTurn()
+        ausente.abandon(Side.PLAYER)
+        assertFalse(BotReplay.offered(ausente), "adversario ausente nao oferece replay")
+        assertFalse(BotReplay.offered(playedByApp(Match(GameMode.CLASSIC, Opponent.AI, random = Random(4)))), "treino sem persona")
+    }
 }

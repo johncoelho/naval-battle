@@ -202,7 +202,7 @@ fun ResultScreen(state: AppState, match: Match) {
                 BotBadge()
             }
 
-            resultSections(local, online || bot).forEach { section ->
+            resultSections(local, online || bot, replay = BotReplay.offered(match)).forEach { section ->
                 when (section) {
                     ResultSection.HEADLINE -> Unit
                     ResultSection.COMPARISON -> {
@@ -303,13 +303,13 @@ fun ResultScreen(state: AppState, match: Match) {
                         StatRow(t(K.ACCURACY), "${match.accuracy}%")
                         StatRow(t(K.TURNS), match.turnCount.toString())
                     }
+                    ResultSection.REPLAY -> {
+                        // replay da mira do adversario virtual (#139): so partida terminada contra o bot, nunca abandono
+                        Gap(22)
+                        BotReplayPanel(state, match)
+                    }
                     ResultSection.CAREER -> award?.let { a -> CareerReport(state, match, a) }
                 }
-            }
-            // replay da mira do adversario virtual (#139): so partida terminada contra o bot, nunca abandono
-            if (BotReplay.offered(match)) {
-                Gap(22)
-                BotReplayPanel(state, match)
             }
             Gap(16)
         }

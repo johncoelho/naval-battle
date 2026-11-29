@@ -1,5 +1,7 @@
 package br.com.navalbattle.game
 
+import kotlin.random.Random
+
 /**
  * Replay da mira do adversario virtual (#139): usa so os tiros que a IA ja deu e ficaram guardados na partida
  * ([Match.aiShotLog]); nao muda a IA, a dificuldade nem os pontos. Regras puras, testadas em commonTest.
@@ -20,4 +22,11 @@ object BotReplay {
         shots.take(step.coerceIn(0, shots.size)).forEach { b.fireAt(it.coord) }
         return b
     }
+
+    /**
+     * Partida contra o adversario virtual, montada pela mesma rota da partida rapida e da revanche (App.kt), para o
+     * teste exercitar o que o app faz (#139): a IA atira por [Match.enemyTurn] e o log guarda os tiros.
+     */
+    fun newBotMatch(mode: GameMode, persona: String, level: String?, random: Random = Random): Match =
+        Match(mode, Opponent.AI, random = random, bot = BotProfile(persona, BotLevel.of(level)))
 }
