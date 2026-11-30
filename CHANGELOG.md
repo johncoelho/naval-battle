@@ -9,6 +9,28 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.4] — 2026-11-30 · Texto "2x Tiro" no modo Tático e purge do push_outbox (#183, #185)
+
+App 0.49.4 (versionCode 150). Refs #183, #185. **Sem dependência nova.** Um commit por item.
+
+### Alterado
+- **#183 (texto):** `MODE_PICK_TACTICAL_BODY` (`i18n/Strings.kt`) cita "2x Tiro" (PT e ES) e "2x Shot" (EN), o mesmo rótulo do
+  botão da barra "Habilidades táticas" (`ABILITY_DOUBLE`), no lugar de "barragem dupla" / "double barrage" / "doble andanada".
+  O aviso `ABILITY_DOUBLE_FULL` fica como está.
+
+### Banco
+- **#185:** `purge_push_outbox()` em `supabase/push.sql` (só service role, rodada diária da esteira, passo 0) apaga os avisos
+  de `push_outbox` com mais de 30 dias, **com ou sem `sent_at`** (linha que a Edge nunca recebeu também sai). Função nova,
+  sem impacto no app. Ensaio com rollback: `supabase/tests/push_outbox_purge_ensaio.sql`. Migração `purge_push_outbox`
+  com o mesmo conteúdo, aplicada pelo Release/Tech Lead depois do APROVADO.
+- `site/privacy.html` (pt, en, es): a linha do token de push separa os prazos (token enquanto a conta existir; avisos
+  enviados 30 dias) e ganha entrada no histórico de alterações.
+
+### Documentação
+- `HISTORY.md` (duas decisões), `README.md` (retenção do `push_outbox`), `.claude/skills/esteira/SKILL.md` (passo 0).
+
+---
+
 ## Site — 2026-11-30 · Privacidade: push e compras no iPhone, avisos da partida por turnos (#184)
 
 Sem App x.y.z (`[skip ci]`, sem subir versão): só `site/`. Refs #184. Sem mudar regra de retenção.

@@ -1,1 +1,1 @@
-No iPhone, o link de convite da partida por turnos passa a abrir o app direto. Ajustes internos e correcoes menores.
+Texto do modo Tatico agora chama a habilidade pelo mesmo nome do botao, 2x Tiro. Ajustes internos e correcoes menores.
