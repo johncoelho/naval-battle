@@ -12,3 +12,7 @@ supabase/.temp/
 
 # CLI do Supabase (estado local)
 .temp/
+
+# Chaves privadas (API da Apple e afins): nunca no repositorio
+*.p8
+assets/store/appleStore/*.p8
