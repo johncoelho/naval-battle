@@ -17,6 +17,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,6 +34,9 @@ import br.com.navalbattle.audio.THEME_PLAYLIST
 import br.com.navalbattle.data.BuyOutcome
 import br.com.navalbattle.data.Funnel
 import br.com.navalbattle.data.FunnelAction
+import br.com.navalbattle.data.OpenEvent
+import br.com.navalbattle.data.OpenFunnel
+import br.com.navalbattle.data.OpenSlot
 import br.com.navalbattle.data.DobroesStoreStatus
 import br.com.navalbattle.data.StoreBilling
 import br.com.navalbattle.data.verifyThenSettle
@@ -317,6 +321,7 @@ private const val REVIEW_COUNT_KEY = ProfileKeys.REVIEW_ASK_COUNT
 private const val REVIEW_STREAK_KEY = ProfileKeys.REVIEW_WIN_STREAK
 private const val HOOK_SEEN_KEY = ProfileKeys.HOOK_FIRST_BOT_SEEN
 private const val FUNNEL_FIRST_MATCH_KEY = ProfileKeys.FUNNEL_FIRST_MATCH
+private const val FUNNEL_DEVICE_INTERNAL_KEY = ProfileKeys.FUNNEL_DEVICE_INTERNAL
 private const val REVIEW_SETTLE_MS = 800L
 
 /** Espera da confirmação do Google depois do anúncio (#29): 10 consultas a cada 2 s, cerca de 20 s. */
@@ -471,6 +476,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
      * escolheu jogar como convidado; senão, pergunta uma vez na tela de boas-vindas.
      */
     fun afterSplash() {
+        startOpenFunnel()
         screen = if (profile.signedIn || profile.welcomeDone) Screen.MENU else Screen.WELCOME
         maybeOfferGuided()
     }
@@ -918,6 +924,77 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
             HookAction.INVITE -> {
                 logFunnel(if (victory) FunnelAction.HOOK_INVITE_WIN else FunnelAction.HOOK_INVITE_LOSS)
                 logFunnel(FunnelAction.INVITE_SHARED_HOOK)
+            }
+        }
+    }
+
+    // ---------------- contadores anonimos da abertura (#186) ----------------
+
+    private var openFunnelSending = false
+
+    private fun openSlots(): Map<OpenSlot, Int> = OpenSlot.entries.associateWith { reviewPrefs.getInt(it.key, 0) }
+
+    /**
+     * Abertura do app: na instalacao nova marca o `first_open` (instalacao antiga fica toda encerrada, nada sai) e
+     * envia o que estiver pendente. Chamada antes de decidir entre boas-vindas e menu ([afterSplash]).
+     */
+    private fun startOpenFunnel() {
+        if (!OpenFunnel.enabled(testLabDevice)) return
+        val legacy = OpenFunnel.isLegacy(profile.signedIn, profile.welcomeDone, profile.matches)
+        OpenFunnel.onOpen(reviewPrefs.getInt(OpenSlot.FIRST.key, 0), legacy).forEach { (slot, value) ->
+            reviewPrefs.putInt(slot.key, value)
+        }
+        flushOpenFunnel()
+    }
+
+    /** Uma etapa da abertura aconteceu: so a 1a vez por instalacao conta; envia ja (sem rede, fica pendente). */
+    fun recordOpen(event: OpenEvent) {
+        if (!OpenFunnel.enabled(testLabDevice)) return
+        OpenFunnel.record(reviewPrefs.getInt(event.slot.key, 0), event)?.let { reviewPrefs.putInt(event.slot.key, it) }
+        flushOpenFunnel()
+    }
+
+    /** Fim de qualquer partida: a 1a do convidado conta; e a hora de reenviar o que ficou pendente sem rede. */
+    fun onOpenFunnelMatchEnd(opponent: Opponent) {
+        val event = if (profile.signedIn) null else OpenFunnel.guestMatch(opponent)
+        if (event != null) recordOpen(event) else flushOpenFunnel()
+    }
+
+    /** Login que deu certo (e-mail, conta nova, Google, Apple): origem = ja era convidado ou veio da boas-vindas. */
+    private fun recordLoginOk() = recordOpen(OpenFunnel.loginEvent(guestChosen = profile.welcomeDone))
+
+    /**
+     * Envia as etapas pendentes, uma por vez, sem esperar e sem erro para o jogador. Falhou (sem rede, servidor sem a
+     * funcao): para e tenta de novo na proxima abertura ou no proximo fim de partida. Conta no dia em que chega.
+     */
+    private fun flushOpenFunnel() {
+        val scope = uiScope ?: return
+        if (openFunnelSending || !OpenFunnel.enabled(testLabDevice)) return
+        if (OpenFunnel.toSend(openSlots()).isEmpty()) return
+        openFunnelSending = true
+        scope.launch {
+            try {
+                // um por vez, relendo o estado: o que acontecer durante o envio (ex.: login) entra na mesma rodada
+                while (true) {
+                    val event = OpenFunnel.toSend(openSlots()).firstOrNull() ?: break
+                    val today = brtDay
+                    val backlog = if (event.slot == OpenSlot.LOGIN) OpenFunnel.backlog(openSlots(), today) else emptyList()
+                    val interno = reviewPrefs.getInt(FUNNEL_DEVICE_INTERNAL_KEY, 0) == 1
+                    val r = if (profile.currentSession() != null) {
+                        authed { s -> cloud.logFunnelOpen(s, event.event, event.origin, platformName, interno, backlog) }
+                    } else {
+                        cloud.logFunnelOpen(null, event.event, event.origin, platformName, interno, backlog)
+                    }
+                    if (r !is CloudResult.Ok) break
+                    if (r.value) reviewPrefs.putInt(FUNNEL_DEVICE_INTERNAL_KEY, 1)
+                    reviewPrefs.putInt(event.slot.key, OpenFunnel.sent(event, today, r.value))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                // fica pendente; nada a fazer
+            } finally {
+                openFunnelSending = false
             }
         }
     }
@@ -3870,6 +3947,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
                 cloud.saveProfile(r.value, profile.snapshot())
                 ensureWallet(local)
                 claimPendingWelcome()
+                recordLoginOk()
                 true to t(K.AUTH_CREATED)
             }
 
@@ -3890,6 +3968,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
                 val merged = mergeWithCloud() ?: t(K.AUTH_CONNECTED_NO_SYNC)
                 ensureWallet(local)
                 claimPendingWelcome()
+                recordLoginOk()
                 true to merged
             }
 
@@ -3922,6 +4001,7 @@ class AppState(val profile: Profile, private val cloud: CloudApi) {
         val merged = mergeWithCloud() ?: t(K.AUTH_CONNECTED_NO_SYNC)
         ensureWallet(local)
         claimPendingWelcome()
+        recordLoginOk()
         return merged
     }
 

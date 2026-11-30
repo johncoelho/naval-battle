@@ -680,6 +680,20 @@ actual class CloudApi actual constructor() {
         CloudResult.Ok(Unit)
     }
 
+    actual suspend fun logFunnelOpen(
+        session: Session?, event: String, origin: String, platform: String, interno: Boolean, backlog: List<String>
+    ): CloudResult<Boolean> = call {
+        val json = post(
+            "/rest/v1/rpc/log_funnel_open",
+            mapOf(
+                "p_event" to event, "p_origin" to origin, "p_platform" to platform,
+                "p_interno" to interno, "p_backlog" to backlog
+            ),
+            token = session?.accessToken
+        )
+        CloudResult.Ok((json as? Boolean) ?: false)
+    }
+
     actual suspend fun recordRankedBotResult(session: Session, botId: String, won: Boolean): CloudResult<BotRankedResult?> = call {
         val json = post(
             "/rest/v1/rpc/record_ranked_bot_result",

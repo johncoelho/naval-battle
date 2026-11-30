@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.navalbattle.AppState
 import br.com.navalbattle.Screen
+import br.com.navalbattle.data.OpenEvent
 import br.com.navalbattle.design.Naval
 import br.com.navalbattle.design.NavalType
 import br.com.navalbattle.i18n.K
@@ -43,9 +44,13 @@ fun WelcomeScreen(state: AppState) {
             }
 
             Column(Modifier.fillMaxWidth()) {
-                PrimaryButton(t(K.WELCOME_LOGIN)) { state.screen = Screen.PROFILE }
+                PrimaryButton(t(K.WELCOME_LOGIN)) {
+                    state.recordOpen(OpenEvent.WELCOME_LOGIN)
+                    state.screen = Screen.PROFILE
+                }
                 Gap(10)
                 SecondaryButton(t(K.WELCOME_GUEST), t(K.WELCOME_GUEST_SUB)) {
+                    state.recordOpen(OpenEvent.WELCOME_GUEST)
                     state.profile.markWelcomeDone()
                     state.screen = Screen.MENU
                     state.maybeOfferGuided()

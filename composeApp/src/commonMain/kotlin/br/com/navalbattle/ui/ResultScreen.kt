@@ -91,6 +91,8 @@ fun ResultScreen(state: AppState, match: Match) {
         if (bot || online) {
             state.onMatchResult(match, state.profile.matches, bot, online, victory, match.forfeitedBySelf)
         }
+        // contadores anonimos da abertura (#186): 1a partida do convidado e reenvio do que ficou pendente sem rede
+        state.onOpenFunnelMatchEnd(match.opponent)
         // números que o servidor confere para pagar a partida online (contra a IA não há dobrões)
         var onlineArgs: IntArray? = null
         if (match.opponent == Opponent.AI) {

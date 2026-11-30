@@ -664,6 +664,16 @@ expect class CloudApi() {
      */
     suspend fun logFunnelEvent(session: Session, event: String, origin: String, platform: String): CloudResult<Unit>
 
+    /**
+     * Conta um evento anonimo da abertura (`log_funnel_open`, supabase/funnel_open.sql, #186). Sem sessao vai com a
+     * chave publica (convidado); com sessao o servidor so olha se a conta e de teste ou interna, e nao guarda. Devolve
+     * o `interno` efetivo. [backlog] (`evento/origem@dia`) so vale no `login_ok`. 404 (servidor sem a funcao) e erro de
+     * rede voltam como falha: o evento fica pendente no aparelho.
+     */
+    suspend fun logFunnelOpen(
+        session: Session?, event: String, origin: String, platform: String, interno: Boolean, backlog: List<String>
+    ): CloudResult<Boolean>
+
     /** Relata a ranqueada contra bot; o servidor decide os pontos (tetos, duracao minima, cotas). */
     suspend fun recordRankedBotResult(session: Session, botId: String, won: Boolean): CloudResult<BotRankedResult?>
 

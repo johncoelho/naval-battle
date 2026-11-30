@@ -83,6 +83,18 @@ internal object ProfileKeys {
     /** O `first_match_end` do funil (#137) já foi contado neste aparelho: uma vez por instalação. */
     const val FUNNEL_FIRST_MATCH = "funnel_first_match"
 
+    /**
+     * Contadores anônimos da abertura (#186, `data/Funnel.kt` → `OpenFunnel`): um estado por etapa, da instalação
+     * (0 nada, negativo pendente, positivo enviado). Ficam ao sair da conta: cada evento conta 1 vez por instalação.
+     */
+    const val FUNNEL_OPEN_FIRST = "funnel_open_first"
+    const val FUNNEL_OPEN_WELCOME = "funnel_open_welcome"
+    const val FUNNEL_OPEN_LOGIN = "funnel_open_login"
+    const val FUNNEL_OPEN_GUEST_MATCH = "funnel_open_guest_match"
+
+    /** O servidor disse que este aparelho é de conta de teste ou interna (#186): os envios seguintes saem internos. */
+    const val FUNNEL_DEVICE_INTERNAL = "funnel_device_internal"
+
     /** Batalha do Dia (#138): o dia jogado e o resultado (`DailyBattle.encode`); é do aparelho, uma vez por dia. */
     const val DAILY_BATTLE = "day_battle"
 
@@ -94,7 +106,8 @@ internal object ProfileKeys {
         K_MUSIC, K_SFX, K_REMINDER, K_THEME_TRACK, K_CURRENCY_TIP, K_GUIDED_DONE, K_WELCOME_DONE,
         K_LAST_OPEN_DAY, K_RETURN_NOTICE_DAY, K_RETURN_BONUS_DAY, K_RETURN_PENDING_DAY,
         K_FEEDBACK_OPT_OUT, K_FEEDBACK_NEXT_AT, K_QUICK_OFFER, K_ACCEPT_INVITES, K_FRIEND_ONLINE_PUSH,
-        REVIEW_ASK_COUNT, REVIEW_WIN_STREAK, HOOK_FIRST_BOT_SEEN, FUNNEL_FIRST_MATCH, LAUNCH_NOTICE_GUEST
+        REVIEW_ASK_COUNT, REVIEW_WIN_STREAK, HOOK_FIRST_BOT_SEEN, FUNNEL_FIRST_MATCH, LAUNCH_NOTICE_GUEST,
+        FUNNEL_OPEN_FIRST, FUNNEL_OPEN_WELCOME, FUNNEL_OPEN_LOGIN, FUNNEL_OPEN_GUEST_MATCH, FUNNEL_DEVICE_INTERNAL
     )
 
     /** O que fica como texto ao voltar a convidado. */
