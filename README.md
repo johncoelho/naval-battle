@@ -747,7 +747,7 @@ imediata. Booleanos vindos do servidor no iOS são lidos com `(x as? Boolean) ?:
   (`asyncPushKinds`) à lista, menos no meio do posicionamento ou da batalha por turnos (`asyncPushOpensList`); com o
   app aberto o aviso relê a lista e a batalha. A rodada diária da esteira (passo 0) roda `async_expire_due()` (vence,
   avisa e manda o lembrete) e `purge_async()`. Ensaio: `supabase/tests/async_push_ensaio.sql`.
-- Push: gatilhos gravam em `push_outbox`, `pg_net` chama a Edge Function `push`, que envia via
+- Push: gatilhos gravam em `push_outbox` (apagada aos 30 dias, enviada ou não, por `purge_push_outbox()` na rodada diária, #185), `pg_net` chama a Edge Function `push`, que envia via
   FCM v1 (segredo `FCM_SERVICE_ACCOUNT` só nos secrets do Supabase) para Android e direto ao APNs
   (`api.push.apple.com`, JWT ES256 com os segredos Apple) para iPhone; 410 e `BadDeviceToken` marcam o token.
   Aviso segmentado (#117, `supabase/push_segment.sql`): `push_outbox.min_version`, `max_version_excl` e `platform`

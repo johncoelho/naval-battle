@@ -14,6 +14,8 @@
 --
 -- Com o app aberto o Android não mostra a notificação (o app já tem os balões);
 -- ela aparece com o app fechado ou em segundo plano.
+--
+-- Retenção (#185): os avisos de push_outbox ficam 30 dias (purge_push_outbox, rodada diária da esteira).
 
 create extension if not exists pg_net;
 
@@ -128,3 +130,19 @@ drop trigger if exists push_on_match on public.online_matches;
 create trigger push_on_match
   after insert or update of guest_id on public.online_matches
   for each row execute function public.push_on_match();
+
+-- Retenção da fila (#185): apaga os avisos com mais de 30 dias, enviados ou não. Linha com 30 dias e sem
+-- sent_at (a chamada da Edge falhou no queue_push) nunca mais será enviada, então o teto vale para ela
+-- também; a política de privacidade promete 30 dias. Sem índice em created_at: a tabela é pequena e o
+-- delete diário varre tudo. Só pelo SQL (rodada diária da esteira); nenhum cliente lê a tabela.
+create or replace function public.purge_push_outbox()
+returns table (apagadas integer)
+language plpgsql security definer set search_path = public as $$
+declare
+  v integer;
+begin
+  delete from public.push_outbox where created_at < now() - interval '30 days';
+  get diagnostics v = row_count;
+  return query select v;
+end $$;
+revoke all on function public.purge_push_outbox() from public, anon, authenticated;
