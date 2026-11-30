@@ -443,6 +443,13 @@ view `funnel_eventos_semanais` não a mostra. Evidência só em contagem; nunca 
 | FUN-03 | P1 | Tocar numa notificação de amigo online com o app fechado | `push_opened`/`friend_online` sobe 1 (Android) |
 | FUN-04 | P1 | Convidado e aparelho sem rede executam as ações acima | Nada quebra; nada é contado |
 | FUN-05 | P1 | Servidor sem a migração (ou evento fora da lista) | O app segue normal; nenhuma linha nova |
+| FUN-07 | P0 | Servidor (bloco que desfaz): `funnel_open.sql` + `supabase/tests/funnel_open_ensaio.sql` na mesma execução (#186) | `RESULTADO (rollback)` igual ao esperado do cabeçalho do ensaio, sem nenhum `FALHOU` |
+| FUN-08 | P1 | QA01, **instalação limpa** (desinstalar e instalar pela Play), abrir o app | `first_open`/`app` sobe 1 com `interno = false` (sem conta) |
+| FUN-09 | P1 | Na boas-vindas tocar "Jogar como convidado" (QA02: "Entrar ou criar conta"); numa abertura seguinte tocar o outro botão | `welcome_guest` (ou `welcome_login`)/`welcome` sobe 1, `interno = false`; a 2ª escolha não conta |
+| FUN-10 | P1 | Convidado termina a 1ª partida contra a IA (depois uma de 2 no aparelho) | `guest_first_match_done`/`ai` sobe 1; a 2ª partida não conta |
+| FUN-11 | P0 | Entrar com a conta QA no mesmo aparelho | `login_ok`/`guest` (ou `welcome`) sobe 1 com `interno = true`; `first_open`, `welcome_*` e `guest_first_match_done` daquele aparelho passam de `interno = false` para `interno = true` (o não interno cai 1 cada); `funnel_eventos_semanais` não soma a conta de teste |
+| FUN-12 | P1 | Sem rede: instalação limpa, abrir, escolher convidado; depois ligar a rede e reabrir (ou terminar uma partida) | Nada quebra; os eventos chegam no dia em que a rede volta, uma vez cada |
+| FUN-13 | P2 | Atualizar pela Play um aparelho que já tinha a 0.49.4 com conta ou boas-vindas feita | Nenhum evento da abertura é enviado |
 | FUN-06 | P2 | Célula com menos de 5 na view | `n` nulo; `funnel_convites_semanais` e `funnel_salas_fim_semanais` respondem ao service_role e não a anon nem authenticated |
 | HOOK-01 | P1 | Conta nova, 1ª partida contra o adversário virtual, **vitória** | Cartão no resultado com "Vitória, comandante!"; ordem Desafio de amanhã, Revanche agora, Chamar um amigo; `first_match_end`/`bot_win` e `hook_shown`/`win` sobem 1 |
 | HOOK-02 | P1 | Idem, **derrota** | Título "Frota afundada. A guerra não acabou."; ordem Revanche agora, Desafio de amanhã, Chamar um amigo; `bot_loss` e `hook_shown`/`loss` |

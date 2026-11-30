@@ -9,6 +9,36 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.5] — 2026-11-30 · Contadores anônimos da abertura, fichas EN/ES e .p8 fora do repositório (#186, #126)
+
+App 0.49.5 (versionCode 151). Refs #186, #126. **Sem dependência nova.** Um commit por item.
+
+### Adicionado
+- **#186 (banco):** `supabase/funnel_open.sql` (migração `funnel_open`, aplicada pelo Release **antes** do app): o catálogo do
+  funil (#137) ganha `first_open/app`, `welcome_guest/welcome`, `welcome_login/welcome`, `login_ok/{welcome,guest}` e
+  `guest_first_match_done/{ai,local,lan}`; RPC `log_funnel_open(p_event, p_origin, p_platform, p_interno, p_backlog)`
+  (`security definer`, execute para anon e authenticated, só esses pares, teto diário por dia/evento/plataforma em
+  `app_config.funnel_open_daily_cap` = 500, erro engolido, devolve o `interno` efetivo). `interno` = `p_interno` ou conta da sessão de
+  teste/interna; no `login_ok` de conta de teste/interna o servidor move 1 de cada item do backlog (`evento/origem@dia`, até 5, últimos
+  30 dias, `n` nunca negativo) para `interno = true`. Mesma tabela e views da #137: sem tabela nova, sem `user_id`, aparelho, hora ou
+  texto. Ensaio: `supabase/tests/funnel_open_ensaio.sql` (todos os itens ok, rollback conferido).
+- **#186 (app):** `data/Funnel.kt` (`OpenSlot`, `OpenEvent`, regra pura `OpenFunnel`), `CloudApi.logFunnelOpen` (Android e iOS; sem
+  sessão vai com a chave pública), marcas da instalação em `ProfileKeys.KEEP_INTS` (`funnel_open_*`, `funnel_device_internal`).
+  Envio em `afterSplash` (1ª abertura), nos dois botões da boas-vindas (só a 1ª escolha), no login que deu certo (e-mail, conta nova,
+  Google, Apple) e no fim da 1ª partida do convidado (IA, 2 no aparelho, rede local). Cada evento conta 1 vez por instalação; sem rede
+  fica pendente e sai na próxima abertura ou no próximo fim de partida. Instalação antiga (com login, boas-vindas feita ou carreira) e
+  aparelho do Test Lab não enviam. Teste: `OpenFunnelTest`.
+- **#126:** `assets/store/listing-en-US.txt` e `assets/store/listing-es-419.txt` com o texto final aprovado pelo John em 30/11 (Google
+  Play en-US/es-419 e App Store en-US/es-MX), no formato de `listing-pt-BR.txt`. Nada foi enviado às lojas: capturas (QA) e envio
+  (Release) seguem.
+
+### Alterado
+- `site/privacy.html` (pt, en, es): a linha "Contadores de uso" cita os contadores da abertura, também para quem joga sem conta, com a
+  data (30/11/2026), aprovada pelo John.
+- `.gitignore`: `*.p8` e `assets/store/appleStore/*.p8` (a chave da API da Apple nunca vai ao repositório).
+
+---
+
 ## [Sem versão do app] — 2026-11-30 · Medição: flag do iPhone e consulta de resíduos (#187)
 
 Só documentação e ferramentas; **sem versão do app, sem migração, sem dependência** (commit `[skip ci]`). Refs #187.

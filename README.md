@@ -850,6 +850,16 @@ imediata. Booleanos vindos do servidor no iOS são lidos com `(x as? Boolean) ?:
   `funnel_eventos_semanais`, `funnel_convites_semanais` (lê `referrals`) e `funnel_salas_fim_semanais` (lê `online_matches`; retroativas, valem
   para todas as versões). Convidado e aparelho offline: o app não chama. App: `data/Funnel.kt` (`FunnelAction`, `Funnel.log`), `CloudApi.logFunnelEvent`
   e `AppState.logFunnel`. Ensaio: `supabase/tests/funnel_ensaio.sql`. Inventário na linha "Contadores de uso" de `site/privacy.html`. Limites conhecidos: a origem `hook` de `store_viewed` está **reservada** (sem emissor); `push_opened` só existe no Android; `first_match_end` conta também o abandono na fase de posicionamento e gasta a marca do aparelho; convidado (sem sessão) é descartado (evento perdido). No iPhone o botão "Compartilhar o jogo" dos Ajustes fica escondido enquanto não há link da loja (`StoreLink.available`, #166), então `invite_shared/settings_store` só vem do Android.
+- Contadores anônimos da abertura (`supabase/funnel_open.sql`, #186, 0.49.5): **funcionam sem login**, na mesma `funnel_counters` e nas
+  mesmas views. Eventos `first_open/app`, `welcome_guest` e `welcome_login` (origem `welcome`), `login_ok/{welcome,guest}` e
+  `guest_first_match_done/{ai,local,lan}`, cada um **1 vez por instalação** (regra pura `OpenFunnel` em `data/Funnel.kt`; estado em
+  `ProfileKeys.KEEP_INTS`; sem rede fica pendente e sai na próxima abertura ou fim de partida, contando no dia em que chega).
+  RPC `log_funnel_open(p_event, p_origin, p_platform, p_interno, p_backlog)` para anon e authenticated, só esses pares, teto diário em
+  `app_config.funnel_open_daily_cap` (500). Conta de teste não infla: aparelho do Test Lab não envia; `interno` = `p_interno` ou conta
+  da sessão de teste/interna; no `login_ok` com conta de teste/interna o servidor move o que a instalação já contou (backlog
+  `evento/origem@dia`, até 5, 30 dias) para interno, e o app grava `funnel_device_internal` para os envios seguintes saírem internos.
+  Instalação de antes da 0.49.5 não envia nada. Leitura semanal em `funnel_eventos_semanais`:
+  `first_open ≈ welcome_guest + welcome_login + saídas`. Ensaio: `supabase/tests/funnel_open_ensaio.sql`.
 - Segurança entre jogadores (`supabase/safety.sql`, #58): `player_blocks`, `player_reports`, `name_terms`/`name_allow`, `name_resets`, `moderation_push_log` e
   `profiles.suspended_until`. Filtro de nome no servidor (`name_is_offensive`, que nunca dá erro: mantém o nome anterior, para o app antigo não perder a carreira);
   bloqueio nos dois sentidos dentro da política de leitura das salas, de `join_online_match`, `find_quick_offer`, `search_commander` e das políticas de convite e

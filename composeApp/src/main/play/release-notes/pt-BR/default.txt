@@ -1,1 +1,1 @@
-Texto do modo Tatico agora chama a habilidade pelo mesmo nome do botao, 2x Tiro. Ajustes internos e correcoes menores.
+Contagem anonima da primeira abertura e da tela de boas-vindas, para entender melhor quem joga como convidado. Sem conta, aparelho, horario ou texto. Ajustes internos e correcoes menores.
