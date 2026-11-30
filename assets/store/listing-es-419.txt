@@ -1,0 +1,78 @@
+GOOGLE PLAY (es-419)
+
+TITULO (30)
+Naval Battle: Batalla Naval
+
+DESCRICAO CURTA (80)
+Batalla naval clásica o táctica. Juega con un amigo en un celular o en línea.
+
+DESCRICAO COMPLETA (4000)
+Batalla naval con un toque táctico. Coloca tu flota, busca los barcos de tu rival en la carta de tiro y hunde hasta el último. ¿Prefieres el juego tradicional? El modo Clásico también está aquí.
+
+MODOS DE JUEGO
+• Táctico: cuatro clases de barco traen una habilidad, cada una con su propia recarga. El reconocimiento aéreo del Portaaviones revela una fila completa. La doble andanada del Acorazado da dos disparos en el mismo turno. El ping de sonar del Crucero barre un sector de 3×3. La cortina de humo del Destructor bloquea el próximo barrido enemigo. ¿Cuál usas primero?
+• Clásico: solo disparos. Si aciertas, vuelves a disparar.
+
+FORMAS DE JUGAR
+• Contra el adversario virtual: práctica rápida contra un rival que caza con patrones y persigue cada contacto.
+• 2 jugadores en un celular: cada quien coloca su flota en secreto, luego se pasan el celular y eligen sus disparos. Un mar para cada comandante.
+• Red local: dos celulares en el mismo Wi-Fi, sin necesidad de internet.
+• En línea: invita a un amigo o entra a una partida rápida. Si se cae la conexión, el juego guarda tus jugadas y se reconecta solo.
+
+JUEGA CON AMIGOS
+Busca comandantes por nombre, envía solicitudes de amistad, mira la hoja de servicio de cada uno y rétalo con un toque. Hay revancha al final de la partida y provocaciones para enviar durante la batalla.
+
+CARRERA
+Sube de rango de Recluta a Almirante, gana XP en cada partida y doblones en línea y sigue tu hoja de servicio: victorias, precisión, barcos hundidos y rachas.
+
+ASTILLERO
+Personaliza tu flota con líneas de casco y camuflajes.
+
+HECHO PARA JUGAR BIEN
+• Disponible en español, inglés y portugués.
+• Barcos dibujados dentro del propio juego, con cañones que giran, aviones que despegan del portaaviones y estela en el agua.
+• Envía errores y sugerencias directo desde la app.
+
+El juego contiene anuncios con recompensa.
+
+
+APP STORE (es-MX)
+
+TITULO (30)
+Naval Battle: Batalla Naval
+
+SUBTITULO (30)
+Modos clásico y táctico
+
+PALAVRAS-CHAVE (100)
+flota,barcos,estrategia,tablero,guerra,sonar,multijugador,amigos,dos jugadores,hundir,táctica
+
+TEXTO PROMOCIONAL (170)
+Batalla naval clásica o modo Táctico con sonar, doble andanada y cortina de humo. Juega con un amigo en un celular o en línea.
+
+DESCRICAO (4000)
+Batalla naval con un toque táctico. Coloca tu flota, busca los barcos de tu rival en la carta de tiro y hunde hasta el último. ¿Prefieres el juego tradicional? El modo Clásico también está aquí.
+
+MODOS DE JUEGO
+• Táctico: cuatro clases de barco traen una habilidad, cada una con su propia recarga. El reconocimiento aéreo del Portaaviones revela una fila completa. La doble andanada del Acorazado da dos disparos en el mismo turno. El ping de sonar del Crucero barre un sector de 3×3. La cortina de humo del Destructor bloquea el próximo barrido enemigo. ¿Cuál usas primero?
+• Clásico: solo disparos. Si aciertas, vuelves a disparar.
+
+FORMAS DE JUGAR
+• Contra el adversario virtual: práctica rápida contra un rival que caza con patrones y persigue cada contacto.
+• 2 jugadores en un celular: cada quien coloca su flota en secreto, luego se pasan el celular y eligen sus disparos. Un mar para cada comandante.
+• Red local: dos celulares en el mismo Wi-Fi, sin necesidad de internet.
+• En línea: invita a un amigo o entra a una partida rápida. Si se cae la conexión, el juego guarda tus jugadas y se reconecta solo.
+
+JUEGA CON AMIGOS
+Busca comandantes por nombre, envía solicitudes de amistad, mira la hoja de servicio de cada uno y rétalo con un toque. Hay revancha al final de la partida y provocaciones para enviar durante la batalla.
+
+CARRERA
+Sube de rango de Recluta a Almirante, gana XP en cada partida y sigue tu hoja de servicio: victorias, precisión, barcos hundidos y rachas.
+
+ASTILLERO
+Personaliza tu flota con líneas de casco y camuflajes.
+
+HECHO PARA JUGAR BIEN
+• Disponible en español, inglés y portugués.
+• Barcos dibujados dentro del propio juego, con cañones que giran, aviones que despegan del portaaviones y estela en el agua.
+• Envía errores y sugerencias directo desde la app.
