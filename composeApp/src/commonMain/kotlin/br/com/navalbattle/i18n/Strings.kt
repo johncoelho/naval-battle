@@ -164,7 +164,7 @@ enum class K(val pt: String, val en: String, val es: String) {
     MODE_TACTICAL_SUB("Cada classe concede uma habilidade", "Each class grants an ability", "Cada clase otorga una habilidad"),
     MODE_PICK_TITLE("Escolha o modo", "Choose the mode", "Elige el modo"),
     MODE_PICK_CLASSIC_BODY("A batalha naval de sempre: só tiros. Acertou, atira de novo.", "Classic battleship: shots only. Hit and you fire again.", "La batalla naval de siempre: solo disparos. Si aciertas, disparas de nuevo."),
-    MODE_PICK_TACTICAL_BODY("Cada navio tem uma habilidade: sonar, reconhecimento aéreo, barragem dupla e cortina de fumaça.", "Each ship has an ability: sonar, air recon, double barrage and smoke screen.", "Cada barco tiene una habilidad: sonar, reconocimiento aéreo, doble andanada y cortina de humo."),
+    MODE_PICK_TACTICAL_BODY("Cada navio tem uma habilidade: sonar, reconhecimento aéreo, 2x Tiro e cortina de fumaça.", "Each ship has an ability: sonar, air recon, 2x Shot and smoke screen.", "Cada barco tiene una habilidad: sonar, reconocimiento aéreo, 2x Tiro y cortina de humo."),
     MODE_PICK_LAST("Último usado", "Last used", "Último usado"),
     MODE_PICK_BACK("Voltar", "Back", "Volver"),
     MODE_PICK_FRIEND_TYPE("Tipo da partida", "Match type", "Tipo de partida"),
