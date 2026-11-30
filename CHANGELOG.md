@@ -9,6 +9,23 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [Sem versão do app] — 2026-11-30 · Medição: flag do iPhone e consulta de resíduos (#187)
+
+Só documentação e ferramentas; **sem versão do app, sem migração, sem dependência** (commit `[skip ci]`). Refs #187.
+
+### Alterado
+- `docs/medicao-semanal.sql` e `tools/medicao-semanal.sh`: a medição passa a imprimir também `real_billing_ios_enabled`
+  (iPhone) ao lado de `real_billing_enabled` (Android), "lidas do banco no momento da consulta". O valor `true` da
+  Android que a #187 estranhou não era erro do script: a flag foi para `true` em 15/11 (#93) e os comentários da #96
+  que diziam `false` são de 14/11.
+
+### Adicionado
+- `docs/medicao-residuos.sql` (só leitura, só totais): débitos do razão de contas reais por `reason`, `reason` fora do
+  vocabulário de `supabase/` e contas reais com versão acima da publicada em `app_releases`, por plataforma.
+- `docs/MEDICAO_SEMANAL.md`: passos novos (consulta de resíduos e leitura das duas flags).
+
+---
+
 ## [0.49.4] — 2026-11-30 · Texto "2x Tiro" no modo Tático e purge do push_outbox (#183, #185)
 
 App 0.49.4 (versionCode 150). Refs #183, #185. **Sem dependência nova.** Um commit por item.

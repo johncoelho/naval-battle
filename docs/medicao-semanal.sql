@@ -77,7 +77,8 @@ externas as (
    where dp.kind = 'real' and not coalesce(p.is_test, false) and not public.is_internal_account(p.id)
 ),
 flag as (
-  select coalesce((select value from public.app_config where key = 'real_billing_enabled'), '(ausente)') as v
+  select coalesce((select value from public.app_config where key = 'real_billing_enabled'), '(ausente)') as v,
+         coalesce((select value from public.app_config where key = 'real_billing_ios_enabled'), '(ausente)') as v_ios
 ),
 m as (
   select e.escopo, e.ord as eord, s.semana, s.ord as sord, s.ini, s.fim,
@@ -138,6 +139,7 @@ select escopo, semana,
   receita_bruta_brl, round(receita_bruta_brl * 0.85, 2) as receita_liquida_brl,
   receita_bruta_acum_brl, round(receita_bruta_acum_brl * 0.85, 2) as receita_liquida_acum_brl,
   (select v from flag) as real_billing_enabled,
+  (select v_ios from flag) as real_billing_ios_enabled,
   case when escopo = 'sem_interna' and semana = 'fechada' then
     nullif(concat_ws(', ',
       case when wau_agora >= 60 then 'WAU>=60 (fase 2, #89; conferir 2 semanas seguidas)' end,

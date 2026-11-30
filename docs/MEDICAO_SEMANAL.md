@@ -68,7 +68,16 @@ O que ele faz, na ordem do que a #94 pede:
    por 4 semanas, retorno em 7 dias >= 45% (aproximado), vales abaixo de 80%, compra real de conta não
    marcada e, como alerta sugerido, WAU abaixo de 15.
 4. Depois da migração do #95, rodar também `docs/medicao-vales.sql` (desfecho do vale no aparelho).
-5. Se `alerta_real_nao_marcada` for maior que zero: conferir na view privada `dobroes_purchases_com_origem`
+5. Conferir resíduo de conta não marcada (#187): `docs/medicao-residuos.sql` (só leitura, só totais). Mostra os
+   débitos do razão de contas reais por `reason` (lançamentos, contas, soma e quantas já tiveram compra `real`),
+   `reason` fora do vocabulário de `supabase/` (pega lançamento manual, como o `demo_ajuste`) e contas reais com
+   versão acima da última publicada em `app_releases` por plataforma. Gasto sem compra real e versão que a loja
+   ainda não oferece são sinais de conta do time; marcar a conta segue a skill `beta-testers` com o OK do John.
+   `SUPABASE_PROJECT_ID=cwtslesnthbenxswdcbv supabase db query --linked -o table -f docs/medicao-residuos.sql`
+6. As flags `real_billing_enabled` (Android) e `real_billing_ios_enabled` (iPhone) saem **lidas do banco no
+   momento da consulta**; a flag muda com o OK do John (a Android foi para `true` em 15/11, #93), então um
+   comentário antigo pode citar outro valor. Compare sempre com a leitura de agora, não com comentário velho.
+7. Se `alerta_real_nao_marcada` for maior que zero: conferir na view privada `dobroes_purchases_com_origem`
    se o comprador é do time (skill `beta-testers`).
 
 **Quando rodar:** domingo à noite (a semana fecha no domingo), pela tarefa agendada da esteira. **Estado:** o

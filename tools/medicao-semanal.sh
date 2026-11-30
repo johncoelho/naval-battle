@@ -174,7 +174,7 @@ OUT="$WORK/comentario.md"
   echo
   echo "Com as contas internas (só para comparar): perfis $(fmt "$(C perfis_reais)"), WAU $(fmt "$(C wau_agora)"), compras reais $(fmt "$(C compras_real)"), receita bruta R\$ $(fmt "$(C receita_bruta_brl)")."
   echo
-  echo "Premissas: DAU/WAU/MAU e retorno vêm de \`last_seen_at\` no momento da consulta e superestimam (a série exata fica em \`docs/medicao-retorno.sql\`); receita é preço de tabela das compras \`real\`, sem anúncio e sem valor cobrado gravado; a venda real está \`real_billing_enabled = $(fmt "$(F real_billing_enabled)")\` (só lido). Série de atividade desde: $(fmt "$(F serie_atividade_desde)")."
+  echo "Premissas: DAU/WAU/MAU e retorno vêm de \`last_seen_at\` no momento da consulta e superestimam (a série exata fica em \`docs/medicao-retorno.sql\`); receita é preço de tabela das compras \`real\`, sem anúncio e sem valor cobrado gravado; a venda real está \`real_billing_enabled\` (Android) = $(fmt "$(F real_billing_enabled)"), \`real_billing_ios_enabled\` (iPhone) = $(fmt "$(F real_billing_ios_enabled)"), lidas do banco no momento da consulta (só lido; a flag muda com o OK do John, então um comentário antigo pode dizer outro valor). Série de atividade desde: $(fmt "$(F serie_atividade_desde)")."
   echo
   if [ "${#GATILHOS[@]}" -gt 0 ]; then
     echo "**GATILHO** (aviso ao PO, que decide o próximo passo; nada foi ligado):"
