@@ -9,6 +9,23 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## Site — 2026-11-30 · Privacidade: push e compras no iPhone, avisos da partida por turnos (#184)
+
+Sem App x.y.z (`[skip ci]`, sem subir versão): só `site/`. Refs #184. Sem mudar regra de retenção.
+
+### Corrigido
+- `site/privacy.html` (pt, en, es): tabela por plataforma diz que o iPhone recebe push (APNs, desde a 0.43.0; o aviso
+  de nova versão não vai para o iPhone e o lembrete diário segue local) e tem compra de dobrões pela App Store; a linha
+  de push do Android cita os avisos da partida por turnos (#140).
+- Linha "Token de push" vale para Android (FCM) e iPhone (APNs) e inclui os avisos guardados na fila (`push_outbox`:
+  tipo, título, texto e data, apagados junto com a conta); os avisos `async_*` levam o nome de guerra do amigo.
+- Linha de compras cobre Google Play e App Store (código da transação, ambiente, reembolso e diferença não coberta,
+  identificador interno da conta passado à Apple como `appAccountToken`).
+- "Quem recebe os dados" ganha a Apple (APNs e App Store); transferência internacional cita a Apple.
+- Entrada de 30/11/2026 no histórico de alterações da página e "Última atualização" nas três línguas.
+
+---
+
 ## [0.49.3] — 2026-11-29 · Link do convite abre o app no iPhone (#140)
 
 App 0.49.3 (versionCode 149). Refs #140. **Sem dependência nova, sem texto novo.** A capacidade Associated Domains foi

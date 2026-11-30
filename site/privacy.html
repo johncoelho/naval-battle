@@ -68,7 +68,7 @@
 <!-- ================================================================== PT -->
 <section id="pt" class="lang" lang="pt-BR">
   <h1>O que este jogo guarda de você</h1>
-  <p class="updated">Última atualização: 28/11/2026</p>
+  <p class="updated">Última atualização: 30/11/2026</p>
 
   <div class="card">
     <p style="margin:0"><strong>Resumo:</strong> sem conta, a sua carreira fica só no aparelho. Com
@@ -86,8 +86,8 @@
   <div class="tablewrap"><table>
     <tr><th></th><th>Android (Google Play)</th><th>iPhone (App Store)</th></tr>
     <tr><td>Anúncios</td><td>premiados e opcionais, quando disponíveis</td><td>não há</td></tr>
-    <tr><td>Notificações push</td><td>sim (convites de amigos, convites para jogar uma partida rápida, partida encontrada, amigos, prêmio de convite e nova versão); dá para desligar no sistema</td><td>não há; o lembrete diário é local, agendado no próprio aparelho</td></tr>
-    <tr><td>Compras</td><td>Google Play (dobrões), quando disponíveis</td><td>não há</td></tr>
+    <tr><td>Notificações push</td><td>sim (convites de amigos, convites para jogar uma partida rápida, partida encontrada, amigos, prêmio de convite, nova versão e os avisos da partida por turnos com amigo); dá para desligar no sistema</td><td>sim, desde a versão 0.43.0 (convites de amigos, partida encontrada, amigos, prêmio de convite e os avisos da partida por turnos com amigo); dá para desligar no sistema. O lembrete diário continua local, agendado no próprio aparelho</td></tr>
+    <tr><td>Compras</td><td>Google Play (dobrões), quando disponíveis</td><td>App Store (dobrões), quando disponíveis</td></tr>
     <tr><td>Faixa etária da loja</td><td>sim, lida no aparelho</td><td>não</td></tr>
     <tr><td>Google Play Games</td><td>quando disponível</td><td>não</td></tr>
     <tr><td>Conta, carreira, jogo online, ranking, amigos e denúncias</td><td>sim</td><td>sim</td></tr>
@@ -119,8 +119,8 @@
     <tr><td>Registro diário de atividade: só a conta e o dia em que você abriu o jogo com a conta ligada (sem horário, aparelho nem conteúdo); a abertura do app conta igual, jogando contra pessoa ou contra o adversário virtual</td><td>medir quantos jogadores voltam e melhorar o jogo</td><td>legítimo interesse</td><td>Supabase; só o desenvolvedor lê, e apenas em totais de grupos de 5 ou mais contas</td><td>90 dias</td></tr>
     <tr><td>Contadores de uso: quantas vezes cada ação (abrir a loja, compartilhar convite, terminar a primeira partida (e como terminou: ganhou, perdeu ou saiu), tocar no cartão do fim da primeira partida, pedido de avaliação, abrir uma notificação) aconteceu por dia e por plataforma. Sem conta, aparelho, horário nem texto: o servidor só soma 1 ao contador, e contas de teste e internas ficam fora</td><td>medir o que ajuda o jogador a voltar e melhorar o jogo</td><td>legítimo interesse</td><td>Supabase; só o desenvolvedor lê, e apenas em totais de 5 ou mais</td><td>365 dias</td></tr>
     <tr><td>Denúncias e bloqueios (ver abaixo)</td><td>moderação e segurança</td><td>legítimo interesse</td><td>Supabase; só o desenvolvedor lê</td><td>denúncias: até 12 meses; bloqueio: até ser desfeito</td></tr>
-    <tr><td>Token de push (Android)</td><td>entregar convites e avisos</td><td>consentimento</td><td>Supabase; Google (Firebase Cloud Messaging)</td><td>enquanto a conta existir</td></tr>
-    <tr><td>Compras na Google Play: token da compra, número do pedido, produto, data e dobrões creditados. <strong>Nunca o cartão</strong></td><td>creditar a compra e evitar crédito duplicado</td><td>contrato</td><td>Google Play (cobrança); Supabase confere a compra junto ao Google</td><td>enquanto a conta existir</td></tr>
+    <tr><td>Token de push (Android e iPhone) e os avisos enviados: tipo, título, texto e data. Os avisos da partida por turnos com amigo (desafio aceito, sua vez, partida encerrada, desafio expirado e prazo acabando) levam o nome de guerra do amigo no texto</td><td>entregar convites e avisos</td><td>consentimento</td><td>Supabase; Google (Firebase Cloud Messaging) no Android e Apple (APNs) no iPhone, que recebem o título e o texto para entregar o aviso</td><td>enquanto a conta existir</td></tr>
+    <tr><td>Compras na Google Play (Android) e na App Store (iPhone): token ou código da transação, número do pedido, produto, data e dobrões creditados; no iPhone, também se a compra é real ou de teste, a data de um reembolso e a parte do reembolso que o saldo não cobriu. <strong>Nunca o cartão</strong></td><td>creditar a compra, evitar crédito duplicado e, no iPhone, descontar os dobrões de uma compra reembolsada</td><td>contrato</td><td>Google Play ou App Store (cobrança); Supabase confere a compra junto ao Google ou à Apple. No iPhone, o app informa à Apple o identificador interno da conta (código aleatório, sem nome nem e-mail) para ligar a compra à conta</td><td>enquanto a conta existir</td></tr>
     <tr><td>Vales de anúncio premiado (Android): lugar, valor, código da transação e data</td><td>creditar o prêmio e aplicar o limite diário</td><td>contrato</td><td>Supabase; Google confirma o anúncio</td><td>enquanto a conta existir</td></tr>
     <tr><td>Convites de amigo: códigos</td><td>programa de convite</td><td>contrato</td><td>Supabase</td><td>enquanto a conta existir</td></tr>
     <tr><td>Conferência do aparelho: versão do app, plataforma e se é um aparelho de teste automático do Google</td><td>antifraude (tirar robôs do ranking e dos prêmios)</td><td>legítimo interesse</td><td>Supabase</td><td>enquanto a conta existir</td></tr>
@@ -174,13 +174,15 @@
       (faixa etária), Google Play Games, e as avaliações e atualizações dentro do app.</li>
     <li><strong>GitHub Pages</strong>: hospeda este site. <strong>Google Fonts</strong>: as páginas
       do site carregam as fontes do Google, o que envia o seu IP ao Google.</li>
-    <li>Não vendemos dados e não os damos a anunciantes. A Apple recebe os dados de instalação e
-      compra da própria App Store, o que fica sob a política dela.</li>
+    <li><strong>Apple</strong>: Apple Push Notification service (push no iPhone) e App Store
+      (compras de dobrões no iPhone, que o nosso servidor confere junto à Apple). A Apple também
+      recebe os dados de instalação e compra da própria App Store, o que fica sob a política dela.</li>
+    <li>Não vendemos dados e não os damos a anunciantes.</li>
   </ul>
 
   <h2>Transferência internacional</h2>
   <p>Os dados podem ser tratados fora do Brasil (Canadá, onde fica o banco, e Estados Unidos, onde
-  o Google opera), com as cláusulas contratuais e as garantias dos provedores (acordos de
+  o Google e a Apple operam), com as cláusulas contratuais e as garantias dos provedores (acordos de
   tratamento de dados do Google e do Supabase), como prevê o art. 33 da LGPD.</p>
 
   <h2>Seus direitos e exclusão da conta</h2>
@@ -220,6 +222,7 @@
 
   <h2>Mudanças nesta política</h2>
   <ul>
+    <li>30/11/2026 — correção: o iPhone recebe notificações push (Apple, APNs, desde a 0.43.0) e tem compra de dobrões pela App Store (desde a 0.47.0); os avisos da partida por turnos com amigo levam o nome de guerra do amigo; o token de push e os dados de compra valem para as duas plataformas.</li>
     <li>28/11/2026 — partida por turnos com amigo (por link): guardamos os nomes, as frotas, os tiros, a vez, o prazo e o resultado até 30 dias depois do fim. A página do link não usa cookie nem guarda nada.</li>
     <li>22/11/2026 — contadores de uso: passamos a contar, por dia e por plataforma, quantas vezes cada ação (abrir a loja, compartilhar convite, terminar a primeira partida (e como terminou: ganhou, perdeu ou saiu), tocar no cartão do fim da primeira partida, pedido de avaliação, abrir uma notificação) acontece. Só totais, sem conta, aparelho, horário nem texto, guardados por 365 dias.</li>
     <li>24/11/2026 — nacionalidade: você pode mostrar a bandeira de um país (opcional, lista fechada); ela aparece para os adversários e no ranking.</li>
@@ -241,7 +244,7 @@
 <!-- ================================================================== EN -->
 <section id="en" class="lang" lang="en">
   <h1>What this game keeps about you</h1>
-  <p class="updated">Last updated: 2026-11-28 · The Portuguese text is the reference version.</p>
+  <p class="updated">Last updated: 2026-11-30 · The Portuguese text is the reference version.</p>
 
   <div class="card">
     <p style="margin:0"><strong>Summary:</strong> without an account, your career stays on your
@@ -260,8 +263,8 @@
   <div class="tablewrap"><table>
     <tr><th></th><th>Android (Google Play)</th><th>iPhone (App Store)</th></tr>
     <tr><td>Ads</td><td>rewarded and optional, when available</td><td>none</td></tr>
-    <tr><td>Push notifications</td><td>yes (friend invites, invitations to play a quick match, match found, friends, invite reward and new version); can be turned off in system settings</td><td>none; the daily reminder is local, scheduled on the device itself</td></tr>
-    <tr><td>Purchases</td><td>Google Play (doubloons), when available</td><td>none</td></tr>
+    <tr><td>Push notifications</td><td>yes (friend invites, invitations to play a quick match, match found, friends, invite reward, new version and the alerts of turn-based matches with a friend); can be turned off in system settings</td><td>yes, since version 0.43.0 (friend invites, match found, friends, invite reward and the alerts of turn-based matches with a friend); can be turned off in system settings. The daily reminder is still local, scheduled on the device itself</td></tr>
+    <tr><td>Purchases</td><td>Google Play (doubloons), when available</td><td>App Store (doubloons), when available</td></tr>
     <tr><td>Store age band</td><td>yes, read on the device</td><td>no</td></tr>
     <tr><td>Google Play Games</td><td>when available</td><td>no</td></tr>
     <tr><td>Account, career, online play, ranking, friends and reports</td><td>yes</td><td>yes</td></tr>
@@ -292,8 +295,8 @@
     <tr><td>Usage counters: how many times each action (opening the store, sharing an invite, finishing the first match (and how it ended: won, lost or left), tapping the card after the first match, a rating request, opening a notification) happened per day and per platform. No account, device, time or text: the server only adds 1 to a counter, and test and internal accounts are left out</td><td>measure what helps players come back and improve the game</td><td>legitimate interest</td><td>Supabase; only the developer reads it, and only as totals of 5 or more</td><td>365 days</td></tr>
     <tr><td>Friendships and presence: requests, friends, “online now” and “last seen”</td><td>play with friends</td><td>contract</td><td>Supabase; presence is visible to your friends only. The friend-online alert can be turned off</td><td>while the account exists</td></tr>
     <tr><td>Reports and blocks (see below)</td><td>moderation and safety</td><td>legitimate interest</td><td>Supabase; only the developer reads them</td><td>reports: up to 12 months; blocks: until undone</td></tr>
-    <tr><td>Push token (Android)</td><td>deliver invites and alerts</td><td>consent</td><td>Supabase; Google (Firebase Cloud Messaging)</td><td>while the account exists</td></tr>
-    <tr><td>Google Play purchases: purchase token, order number, product, date and doubloons credited. <strong>Never your card</strong></td><td>credit the purchase and prevent double credit</td><td>contract</td><td>Google Play (billing); Supabase checks the purchase with Google</td><td>while the account exists</td></tr>
+    <tr><td>Push token (Android and iPhone) and the alerts sent: type, title, text and date. The alerts of turn-based matches with a friend (challenge accepted, your turn, match over, challenge expired and deadline ending) carry the friend's call sign in the text</td><td>deliver invites and alerts</td><td>consent</td><td>Supabase; Google (Firebase Cloud Messaging) on Android and Apple (APNs) on iPhone, which receive the title and text to deliver the alert</td><td>while the account exists</td></tr>
+    <tr><td>Purchases on Google Play (Android) and the App Store (iPhone): purchase token or transaction code, order number, product, date and doubloons credited; on iPhone, also whether the purchase is real or a test, the date of a refund and the part of the refund the balance did not cover. <strong>Never your card</strong></td><td>credit the purchase, prevent double credit and, on iPhone, take back the doubloons of a refunded purchase</td><td>contract</td><td>Google Play or the App Store (billing); Supabase checks the purchase with Google or Apple. On iPhone, the app gives Apple the account's internal identifier (a random code, no name or e-mail) to link the purchase to the account</td><td>while the account exists</td></tr>
     <tr><td>Rewarded-ad vouchers (Android): place, amount, transaction code and date</td><td>credit the reward and apply the daily limit</td><td>contract</td><td>Supabase; Google confirms the ad</td><td>while the account exists</td></tr>
     <tr><td>Friend invites: codes</td><td>invite program</td><td>contract</td><td>Supabase</td><td>while the account exists</td></tr>
     <tr><td>Device check: app version, platform and whether it is a Google automated test device</td><td>anti-fraud (keep bots out of the ranking and rewards)</td><td>legitimate interest</td><td>Supabase</td><td>while the account exists</td></tr>
@@ -344,13 +347,15 @@
       Google Play Games, and in-app reviews and updates.</li>
     <li><strong>GitHub Pages</strong> hosts this website. <strong>Google Fonts</strong>: the site
       pages load Google's fonts, which sends your IP to Google.</li>
-    <li>We do not sell data and do not give it to advertisers. Apple receives install and purchase
-      data through the App Store itself, which falls under Apple's policy.</li>
+    <li><strong>Apple</strong>: Apple Push Notification service (push on iPhone) and the App Store
+      (doubloon purchases on iPhone, which our server checks with Apple). Apple also receives install
+      and purchase data through the App Store itself, which falls under Apple's policy.</li>
+    <li>We do not sell data and do not give it to advertisers.</li>
   </ul>
 
   <h2>International transfer</h2>
   <p>Data may be processed outside Brazil (Canada, where the database is, and the United States,
-  where Google operates), under the contractual clauses and safeguards of the providers (Google's
+  where Google and Apple operate), under the contractual clauses and safeguards of the providers (Google's
   and Supabase's data processing agreements), as article 33 of the LGPD provides.</p>
 
   <h2>Your rights and account deletion</h2>
@@ -391,6 +396,7 @@
 
   <h2>Changes to this policy</h2>
   <ul>
+    <li>2026-11-30 — correction: the iPhone receives push notifications (Apple, APNs, since 0.43.0) and has doubloon purchases through the App Store (since 0.47.0); the alerts of turn-based matches with a friend carry the friend's call sign; the push token and purchase data apply to both platforms.</li>
     <li>2026-11-28 — turn-based matches with a friend (by link): we keep the names, fleets, shots, turn, deadline and result for up to 30 days after the end. The link page uses no cookie and stores nothing.</li>
     <li>2026-11-22 — usage counters: we now count, per day and per platform, how many times each action (opening the store, sharing an invite, finishing the first match (and how it ended: won, lost or left), tapping the card after the first match, a rating request, opening a notification) happens. Totals only, no account, device, time or text, kept for 365 days.</li>
     <li>2026-11-24 — nationality: you can show the flag of a country (optional, closed list); opponents and the ranking see it.</li>
@@ -412,7 +418,7 @@
 <!-- ================================================================== ES -->
 <section id="es" class="lang" lang="es">
   <h1>Qué guarda este juego sobre ti</h1>
-  <p class="updated">Última actualización: 28/11/2026 · El texto en portugués es la versión de referencia.</p>
+  <p class="updated">Última actualización: 30/11/2026 · El texto en portugués es la versión de referencia.</p>
 
   <div class="card">
     <p style="margin:0"><strong>Resumen:</strong> sin cuenta, tu carrera queda solo en el
@@ -431,8 +437,8 @@
   <div class="tablewrap"><table>
     <tr><th></th><th>Android (Google Play)</th><th>iPhone (App Store)</th></tr>
     <tr><td>Anuncios</td><td>premiados y opcionales, cuando están disponibles</td><td>no hay</td></tr>
-    <tr><td>Notificaciones push</td><td>sí (invitaciones de amigos, invitaciones para jugar una partida rápida, partida encontrada, amigos, premio de invitación y nueva versión); se pueden desactivar en el sistema</td><td>no hay; el recordatorio diario es local, programado en el propio dispositivo</td></tr>
-    <tr><td>Compras</td><td>Google Play (doblones), cuando están disponibles</td><td>no hay</td></tr>
+    <tr><td>Notificaciones push</td><td>sí (invitaciones de amigos, invitaciones para jugar una partida rápida, partida encontrada, amigos, premio de invitación, nueva versión y los avisos de las partidas por turnos con un amigo); se pueden desactivar en el sistema</td><td>sí, desde la versión 0.43.0 (invitaciones de amigos, partida encontrada, amigos, premio de invitación y los avisos de las partidas por turnos con un amigo); se pueden desactivar en el sistema. El recordatorio diario sigue siendo local, programado en el propio dispositivo</td></tr>
+    <tr><td>Compras</td><td>Google Play (doblones), cuando están disponibles</td><td>App Store (doblones), cuando están disponibles</td></tr>
     <tr><td>Franja de edad de la tienda</td><td>sí, leída en el dispositivo</td><td>no</td></tr>
     <tr><td>Google Play Games</td><td>cuando está disponible</td><td>no</td></tr>
     <tr><td>Cuenta, carrera, juego en línea, ranking, amigos y denuncias</td><td>sí</td><td>sí</td></tr>
@@ -464,8 +470,8 @@
     <tr><td>Nacionalidad (opcional): la bandera de un país de una lista cerrada, o ninguna (lo predeterminado es “Prefiero no mostrar”). La app sugiere el país por la región del idioma del dispositivo y solo la guarda si confirmas; nunca por la IP</td><td>mostrar tu bandera a los rivales</td><td>consentimiento</td><td>Supabase; <strong>la bandera es pública</strong> para quien juega contra ti y en el ranking</td><td>mientras exista la cuenta, o hasta que elijas “Prefiero no mostrar”</td></tr>
     <tr><td>Amistades y presencia: solicitudes, amigos, “en línea ahora” y “visto hace”</td><td>jugar con amigos</td><td>contrato</td><td>Supabase; la presencia es visible solo para tus amigos. El aviso de amigo en línea se puede desactivar</td><td>mientras exista la cuenta</td></tr>
     <tr><td>Denuncias y bloqueos (ver abajo)</td><td>moderación y seguridad</td><td>interés legítimo</td><td>Supabase; solo el desarrollador las lee</td><td>denuncias: hasta 12 meses; bloqueo: hasta deshacerlo</td></tr>
-    <tr><td>Token de push (Android)</td><td>entregar invitaciones y avisos</td><td>consentimiento</td><td>Supabase; Google (Firebase Cloud Messaging)</td><td>mientras exista la cuenta</td></tr>
-    <tr><td>Compras en Google Play: token de la compra, número de pedido, producto, fecha y doblones acreditados. <strong>Nunca la tarjeta</strong></td><td>acreditar la compra y evitar crédito duplicado</td><td>contrato</td><td>Google Play (cobro); Supabase verifica la compra con Google</td><td>mientras exista la cuenta</td></tr>
+    <tr><td>Token de push (Android y iPhone) y los avisos enviados: tipo, título, texto y fecha. Los avisos de las partidas por turnos con un amigo (desafío aceptado, tu turno, partida terminada, desafío vencido y plazo por acabar) llevan el nombre de guerra del amigo en el texto</td><td>entregar invitaciones y avisos</td><td>consentimiento</td><td>Supabase; Google (Firebase Cloud Messaging) en Android y Apple (APNs) en iPhone, que reciben el título y el texto para entregar el aviso</td><td>mientras exista la cuenta</td></tr>
+    <tr><td>Compras en Google Play (Android) y en la App Store (iPhone): token o código de la transacción, número de pedido, producto, fecha y doblones acreditados; en iPhone, también si la compra es real o de prueba, la fecha de un reembolso y la parte del reembolso que el saldo no cubrió. <strong>Nunca la tarjeta</strong></td><td>acreditar la compra, evitar crédito duplicado y, en iPhone, descontar los doblones de una compra reembolsada</td><td>contrato</td><td>Google Play o la App Store (cobro); Supabase verifica la compra con Google o con Apple. En iPhone, la app informa a Apple el identificador interno de la cuenta (código aleatorio, sin nombre ni correo) para vincular la compra a la cuenta</td><td>mientras exista la cuenta</td></tr>
     <tr><td>Vales de anuncio premiado (Android): lugar, valor, código de la transacción y fecha</td><td>acreditar el premio y aplicar el límite diario</td><td>contrato</td><td>Supabase; Google confirma el anuncio</td><td>mientras exista la cuenta</td></tr>
     <tr><td>Invitaciones de amigo: códigos</td><td>programa de invitación</td><td>contrato</td><td>Supabase</td><td>mientras exista la cuenta</td></tr>
     <tr><td>Verificación del dispositivo: versión de la app, plataforma y si es un dispositivo de pruebas automáticas de Google</td><td>antifraude (sacar robots del ranking y de los premios)</td><td>interés legítimo</td><td>Supabase</td><td>mientras exista la cuenta</td></tr>
@@ -519,13 +525,15 @@
       app.</li>
     <li><strong>GitHub Pages</strong> aloja este sitio. <strong>Google Fonts</strong>: las páginas
       del sitio cargan las fuentes de Google, lo que envía tu IP a Google.</li>
-    <li>No vendemos datos ni los damos a anunciantes. Apple recibe los datos de instalación y compra
-      de la propia App Store, que quedan bajo su política.</li>
+    <li><strong>Apple</strong>: Apple Push Notification service (push en iPhone) y App Store
+      (compras de doblones en iPhone, que nuestro servidor verifica con Apple). Apple también recibe
+      los datos de instalación y compra de la propia App Store, que quedan bajo su política.</li>
+    <li>No vendemos datos ni los damos a anunciantes.</li>
   </ul>
 
   <h2>Transferencia internacional</h2>
   <p>Los datos pueden tratarse fuera de Brasil (Canadá, donde está la base de datos, y Estados
-  Unidos, donde opera Google), con las cláusulas contractuales y garantías de los proveedores
+  Unidos, donde operan Google y Apple), con las cláusulas contractuales y garantías de los proveedores
   (acuerdos de tratamiento de datos de Google y de Supabase), como prevé el art. 33 de la LGPD.</p>
 
   <h2>Tus derechos y eliminación de la cuenta</h2>
@@ -567,6 +575,7 @@
 
   <h2>Cambios en esta política</h2>
   <ul>
+    <li>30/11/2026 — corrección: el iPhone recibe notificaciones push (Apple, APNs, desde la 0.43.0) y tiene compra de doblones por la App Store (desde la 0.47.0); los avisos de las partidas por turnos con un amigo llevan el nombre de guerra del amigo; el token de push y los datos de compra valen para las dos plataformas.</li>
     <li>28/11/2026 — partidas por turnos con un amigo (por enlace): guardamos los nombres, las flotas, los disparos, el turno, el plazo y el resultado hasta 30 días después del final. La página del enlace no usa cookies ni guarda nada.</li>
     <li>22/11/2026 — contadores de uso: pasamos a contar, por día y por plataforma, cuántas veces ocurre cada acción (abrir la tienda, compartir una invitación, terminar la primera partida (y cómo terminó: ganó, perdió o salió), tocar la tarjeta al final de la primera partida, solicitud de valoración, abrir una notificación). Solo totales, sin cuenta, dispositivo, hora ni texto, guardados por 365 días.</li>
     <li>24/11/2026 — nacionalidad: puedes mostrar la bandera de un país (opcional, lista cerrada); la ven los rivales y el ranking.</li>
