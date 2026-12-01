@@ -165,7 +165,7 @@ final class ReviewRehearsalUITests: XCTestCase {
         let insuficiente = "Dobrões insuficientes|Not enough doubloons|Doblones insuficientes"
         let sucesso = "Tudo certo|All set|Todo listo"
         pularPrimeiraMissao()
-        let r = tocarEEsperar("Passe: CTA de entrada (\(estado))", ctaPasse, esperado: semSaldo ? insuficiente : sucesso, estrito: true, id: "season_join_cta")
+        let r = tocarEEsperar("Passe: CTA de entrada (\(estado))", ctaPasse, esperado: semSaldo ? insuficiente : sucesso, estrito: true, id: "season_join_cta", limiteSeg: semSaldo ? nil : 30)
         if r == nil { fecharAvisosDoPasse(); return }
         concluidos.insert("passe-cta")
         if semSaldo {
@@ -537,8 +537,27 @@ final class ReviewRehearsalUITests: XCTestCase {
             usleep(500_000)
         }
         let seg = Date().timeIntervalSince(inicio)
+        let doPasse = nome.hasPrefix("Passe")
+        if doPasse {
+            // segundos até a resposta em todo toque do Passe; acima de 10 s vira aviso no relatório (rede lenta do ensaio)
+            diag.append("\(nome): resposta em \(String(format: "%.1f", seg)) s")
+            if resposta != nil && seg > 10 { avisar(nome, "resposta lenta (\(String(format: "%.1f", seg)) s, acima de 10 s)") }
+        }
         guard let r = resposta else {
-            falhar(nome, "toque sem resposta visível em \(Int(limite)) s")
+            var motivo = "toque sem resposta visível em \(Int(limite)) s"
+            if doPasse {
+                let s = String(format: "%.1f", seg)
+                if (esperado ?? "").contains("Tudo certo"), existe("Dobrões insuficientes|Not enough doubloons|Doblones insuficientes") {
+                    motivo += " (popup na tela: \"Dobrões insuficientes\" após \(s) s; a conta demo não está em com-saldo, rode demo-estado.sql)"
+                } else if existe("Tudo certo|All set|Todo listo") {
+                    motivo += " (popup na tela: \"Tudo certo\" depois do limite; resposta lenta (\(s) s))"
+                } else if existe(popupsDoPasse) {
+                    motivo += " (outro popup do Passe na tela após \(s) s)"
+                } else {
+                    motivo += " (nenhum popup do Passe na tela após \(s) s)"
+                }
+            }
+            falhar(nome, motivo)
             _ = shotSeguro("falha-" + String(passo + 1))
             return nil
         }
