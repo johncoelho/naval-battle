@@ -1,1 +1,1 @@
-Contagem anonima da primeira abertura e da tela de boas-vindas, para entender melhor quem joga como convidado. Sem conta, aparelho, horario ou texto. Ajustes internos e correcoes menores.
+No fim da partida, a Carta da batalha mostra cada frota no proprio tabuleiro, com o nome do dono: a sua com os tiros que recebeu e a do adversario com os tiros que voce deu. Lado a lado na tela larga, um embaixo do outro na estreita.

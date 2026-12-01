@@ -9,6 +9,24 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.6] — 2026-12-01 · Carta da batalha: cada frota no próprio tabuleiro (#188)
+
+App 0.49.6 (versionCode 152). Refs #188. **Sem dependência nova, sem mudança no servidor.**
+
+### Mudado
+- **#188:** a seção Carta da batalha do resultado (online, bot, mesmo aparelho e rede local) deixa de sobrepor as duas
+  frotas num mapa só: um tabuleiro por frota, a de quem está no aparelho primeiro, cada um com "Frota de <apelido>" na
+  cor do comandante (texto que já existia nas três línguas). No da própria frota, os tiros recebidos; no do adversário,
+  os tiros dados; navio afundado esmaece só no tabuleiro do dono. Lado a lado quando cada célula fica com 16 dp ou mais
+  (vão de 12 dp; a partir de ~372 dp de tela), senão empilhados; nunca rolagem lateral. A legenda de quadradinhos saiu.
+  Contra a IA continua sem carta.
+- `ui/ResultLayout.kt`: `chartSideBySide` e `chartSides` (regra pura, `ResultLayoutTest`). `BoardView` perdeu
+  `overlay`/`overlayTint` (sem outro chamador). `MatchTest` trava que acerto e água de cada tabuleiro batem com o
+  comparativo (marcas de radar/sonar não contam).
+- README (relatório online), `docs/DESIGN_SYSTEM.md` e `docs/QA_TEST_PLAN.md` (LOC-03, ON-31 a ON-34, BOT-36, BIG-13, IA-08).
+
+---
+
 ## [0.49.5] — 2026-11-30 · Contadores anônimos da abertura, fichas EN/ES e .p8 fora do repositório (#186, #126)
 
 App 0.49.5 (versionCode 151). Refs #186, #126. **Sem dependência nova.** Um commit por item.

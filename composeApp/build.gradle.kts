@@ -116,8 +116,8 @@ android {
         applicationId = "aigamesfactory.navalbattleclassic"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
-        versionCode = 151
-        versionName = "0.49.5"
+        versionCode = 152
+        versionName = "0.49.6"
         // Play Games Services (#48): app_id do console (gradle.properties, vazio = recurso desligado).
         // Não é segredo; vira a meta-data APP_ID do manifesto
         resValue("string", "game_services_project_id", (findProperty("pgsAppId") as String?).orEmpty())
