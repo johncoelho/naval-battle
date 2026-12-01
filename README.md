@@ -177,7 +177,8 @@ por callout. Hoje o Submarino recebe tiro normalmente, como qualquer outro navio
     entrou antes, aparece "Essa partida já começou". "Agora não" esconde aquela sala
     até fechar o app.
   - **Relatório completo também online** — vitória/derrota do ponto de vista de quem
-    está no aparelho, a carta com as duas frotas reveladas, comparativo lado a lado
+    está no aparelho, a carta com cada frota
+    revelada no próprio tabuleiro (lado a lado ou empilhadas), comparativo lado a lado
     (tiros, acertos, precisão, navios restantes e afundados, turnos), apuração do XP,
     condecorações, carreira e a própria frota. Partida online (casual ou ranqueada)
     rende XP, medalhas e dobrões como contra a IA, com limite anti-farm: no máximo

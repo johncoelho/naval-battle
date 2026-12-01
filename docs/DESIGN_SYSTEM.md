@@ -102,6 +102,15 @@ Sem token nem componente novo. **Selo** (`BotBadge`, só no resultado e no placa
 `sweep = false`, `markTint` do inimigo) + `SecondaryButton` para ver/sair; um tiro a cada 450 ms por um único
 `LaunchedEffect`, sem animação por célula, partícula nem som. Texto sem absolutos sobre o que a IA "vê".
 
+### Carta da batalha: um tabuleiro por frota (#188)
+
+Sem token nem componente novo. Seção `CHART` do resultado (`BattleChart` em `ui/ResultScreen.kt`): `HudLabel` "Carta da
+batalha" e um `BoardView` estático por frota (`showShips`, `sweep = false`, `markTint` do dono), a de quem está no
+aparelho primeiro. Em cima de cada um, "Frota de <apelido>" em `NavalType.monoSmall` na cor do comandante
+(`commanderColor`), até 2 linhas e sem reticências; a legenda de quadradinhos saiu. Lado a lado (vão de 12 dp) quando a
+célula fica com 16 dp ou mais (`chartSideBySide` em `ui/ResultLayout.kt`, pela largura da seção); senão, empilhados com
+`Gap(14)` entre eles. Nunca rolagem lateral. O `BoardView` não desenha mais duas frotas na mesma carta (`overlay` removido).
+
 ### Cartão de pacote da loja (Dobrões, #15)
 
 - **Vitrine paga**: cartão com arte grande sobre brilho dourado (`Brush.radialGradient` de âmbar a

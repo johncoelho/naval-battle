@@ -151,6 +151,7 @@ Telas grandes: AVD Pixel Tablet e Pixel 9 Pro Fold (API 36), mais o QA01 em retr
 | BIG-01 | P0 | Pixel Tablet em paisagem: percorrer Menu, Loja, Perfil, Ajustes, Estaleiro, Amigos, Placar, Feedback | Conteúdo centralizado em até 600 dp, fundo até a borda, rolagem onde faltar altura, nada cortado |
 | BIG-10 | P0 | Pixel Tablet em paisagem (1280x800 dp): Posicionamento | Tabuleiro menor que a largura, legenda, Aleatório/Voltar e **Confirmar visíveis sem rolar**; dá para confirmar e começar |
 | BIG-12 | P1 | Celular comum em retrato (1080x2400, ~411x914 dp) e estreito (360x640 dp): batalha **Tática** contra a IA em PT, EN e ES (#159) | As 4 habilidades inteiras, com nome, sem rolar a coluna; o tabuleiro alvo cede altura, mas nunca fica menor que ~250 dp |
+| BIG-13 | P2 | Fim de partida online com a Carta da batalha (#188): QA01 em `wm size 1080x1920` + `wm density 480` (360 dp de largura), QA01 em retrato normal (~411 dp) e Pixel Tablet. No fim: `wm size reset` e `wm density reset` | **360 dp:** os dois tabuleiros empilhados (o seu em cima), sem rolagem lateral e com as células legíveis. **411 dp e tablet:** lado a lado, cada um com o rótulo "Frota de <apelido>" em cima. Print de cada largura |
 | BIG-11 | P1 | QA01 com `wm size 1640x1400` + `wm density 320` (820x700 dp) e com `wm size 1640x1800` (820x900 dp); batalha contra a IA no Clássico e no Tático. No fim: `wm size reset` e `wm density reset` (#66) | **820x900:** tabuleiro da frota com **200 dp ou mais** de lado (print + régua: 400 px a 320 dpi) e, no Tático, as 4 habilidades e a dica inteiras **sem rolar**. **820x700:** tabuleiro da frota com ~200 dp (**195 dp ou mais**); o alvo pode ficar no piso de 160 dp e as habilidades do Tático podem rolar. Se em 820x700 o alvo ficar menor que a frota, registrar no relatório para o Game Designer, **sem reprovar**. Regressão: BIG-02 (1280x800 lado a lado), celular comum (alvo igual à largura), guiada (`GuidedTip` embaixo, sem cobrir o alvo). Print de evidência |
 | BIG-02 | P0 | Pixel Tablet em paisagem: partida contra a IA (clássico e tático) | Alvo e frota própria lado a lado (no tático, habilidades à direita); tiro, vez da IA e fim de partida normais |
 | BIG-03 | P0 | Dobrável: desdobrar e dobrar no meio de uma partida | A Activity não recria; turno, tiros e relógio continuam; o layout troca entre lado a lado e coluna |
@@ -173,6 +174,7 @@ Telas grandes: AVD Pixel Tablet e Pixel 9 Pro Fold (API 36), mais o QA01 em retr
 | IA-05 | P1 | vs IA → Tático | Barra de habilidades ao lado da frota com descrição; reconhecimento (avião), barragem dupla, sonar 3×3 (callout com contagem), fumaça (nuvem visível) funcionam e entram em recarga |
 | IA-06 | P1 | Cartucho avulso comprado (ver LOJA-03) | Libera um uso mesmo em recarga e some depois |
 | IA-07 | P2 | Sons e trilha | Tocam; respeitam os toggles de Ajustes |
+| IA-08 | P1 | Fim de partida contra a IA, vitória e derrota (#188) | Sem Carta da batalha, igual a antes: manchete, estatísticas da partida e carreira |
 
 ### 6x. iPhone no simulador do CI (`ios-qa.yml`, #116)
 
@@ -246,6 +248,7 @@ Em contas de QA o prêmio paga (conta real, não `is_test`). O ensaio WEK-01 vem
 |---|---|---|---|
 | LOC-01 | P1 | Nomes → posicionar cada um com tela de passagem | Frota de um não aparece para o outro |
 | LOC-02 | P1 | Batalha na horizontal | Só o quadro da vez acende; Inverter troca os lados; fim mostra "Vitória de Fulano" |
+| LOC-03 | P1 | Fim de partida local entre dois jogadores no mesmo aparelho (#188) | Carta da batalha com dois tabuleiros, Jogador 1 primeiro: cada um com "Frota de <apelido>" na cor do comandante, os navios dele e os tiros que o outro deu; estatísticas locais (tiros/acertos, navios restantes, turnos) iguais a antes |
 
 ## 8. Online — partida rápida (A × B)
 
@@ -283,6 +286,10 @@ Em contas de QA o prêmio paga (conta real, não `is_test`). O ensaio WEK-01 vem
 | ON-28b | P1 | A (app novo) hospeda partida rápida e vai para segundo plano; B procura (#85) | Medir se a sala continua visível para B e por quanto tempo (esperado: some em ~20 s sem presença, `quick_host_fresh_seconds`); se B entrar antes, medir quanto A tem para voltar (60 s do WO; na ranqueada perder é derrota cheia). Se incomodar, plano B: subir `quick_host_fresh_seconds` em `app_config`, sem deploy |
 | ON-29 | P1 | App antigo (0.43.x) como quem ficou, B (versão nova ou antiga) aceita e não entra | O servidor resolve o WO pelo heartbeat do app antigo (~60 s): ele recebe o `QUIT` e vai ao relatório sem atualizar; só a faixa e o texto "Vitória por ausência" exigem a versão nova. Servidor primeiro, depois o app |
 | ON-30 | P2 | Ensaio do banco: `supabase/tests/walkover_ensaio.sql` (e `ranked_elo_ensaio.sql` antes e depois, ON-11) | Resultado esperado descrito no cabeçalho de cada arquivo; tudo desfeito no fim |
+| ON-31 | P1 | Partida rápida casual no Clássico, QA01 × QA02, com pelo menos um navio de cada frota na mesma coordenada; QA01 vence; os dois rolam até a Carta da batalha (#188) | Dois tabuleiros, a própria frota primeiro (em cima ou à esquerda), cada um com "Frota de <apelido>" na cor do dono; nenhum navio de uma frota sobre marca ou navio da outra. No da própria frota, os tiros recebidos; no do adversário, os tiros dados. Acertos (HIT/afundado) e água de cada tabuleiro batem com tiros/acertos do Comparativo (marcas de radar/sonar não contam). QA02 (derrota) vê o mesmo do ponto de vista dele |
+| ON-32 | P1 | Mesma partida, com navios afundados nas duas frotas (#188) | O navio afundado aparece esmaecido só no tabuleiro do dono |
+| ON-33 | P2 | Carta da batalha em PT, EN e ES, com apelido de 16 caracteres (#188) | Rótulo traduzido ("Frota de", "...fleet", "Flota de") e apelido inteiro, sem corte; lado a lado, os dois tabuleiros continuam alinhados |
+| ON-34 | P2 | Vitória online no QA01 (~411 dp): rolar até a carta ficar logo acima do rodapé com Revanche (#188) | Numa só tela: a carta (pelo menos um tabuleiro inteiro com rótulo) e o botão Revanche. Print; se não couber, registrar o melhor enquadramento para o PO |
 | ON-06/ON-08 | P1 | **Refazer na 0.43.2** (pausa e queda de rede no meio do turno) | O vigia não dispara durante pausa nem queda, e a partida retoma como antes (#67) |
 
 ### 8a. Treino contra a IA enquanto procura (#41)
@@ -425,6 +432,7 @@ servidor: `supabase/tests/bots_ensaio.sql` (bloco que desfaz).
 | BOT-33 | P1 | Resultado de partida contra o bot (casual e ranqueada), vitória e derrota (#139) | Selo discreto "Adversário virtual" abaixo da chamada e na coluna do bot do placar, com o mesmo nome da batalha; o popup "Adversário encontrado" continua sem selo; PT/EN/ES |
 | BOT-34 | P1 | Resultado contra o bot: "Ver replay da mira" (#139) | Os tiros do bot aparecem em ordem sobre a sua frota, tocam sozinhos (anterior, próximo, rever); "Fechar replay" volta ao resultado; a contagem "Tiro N de M" bate com os tiros dele no placar |
 | BOT-35 | P1 | Partida contra humano (casual e ranqueada) e abandono contra o bot (#139) | Humano: nenhum selo nem replay. Abandono: sem replay |
+| BOT-36 | P1 | Fim de partida contra o adversário virtual, casual e ranqueada (#188) | Carta da batalha com dois tabuleiros como no ON-31 (a sua frota primeiro); o replay da mira continua logo abaixo da carta |
 | GHOST-01 | P0 | Sala `waiting` rápida de 5 dias sem presença do anfitrião; QA02 toca em Partida rápida | A sala não aparece nem aceita QA02; ele cria a própria sala ou cai no balão; nenhum WO falso |
 | GHOST-02 | P0 | Sala `waiting` de código ou convite com mais de 2 dias | Fecha na limpeza; salas `7ebaf69c` e `bdabaaf2` aparecem como `abandoned` depois da migração |
 | GHOST-03 | P1 | WO legítimo: anfitrião some depois de aceitar | Vitória por ausência com o texto do WO e a milha devolvida |

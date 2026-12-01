@@ -1,5 +1,7 @@
 package br.com.navalbattle.ui
 
+import br.com.navalbattle.game.Side
+
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -35,5 +37,23 @@ class ResultLayoutTest {
         assertFalse(ResultSection.REPLAY in resultSections(local = false, online = true))
         assertFalse(ResultSection.REPLAY in resultSections(local = true, online = false, replay = true))
         assertFalse(ResultSection.REPLAY in resultSections(local = false, online = false, replay = true))
+    }
+
+    @Test
+    fun cartaLadoALadoSoComCelulaLegivel() {
+        // coluna = tela - 40 dp; fronteira em 332 dp de coluna (célula de 16 dp, vão de 12)
+        assertFalse(chartSideBySide(320f), "360 dp de tela empilha")
+        assertTrue(chartSideBySide(332f), "fronteira exata fica lado a lado")
+        assertFalse(chartSideBySide(331.9f))
+        assertTrue(chartSideBySide(353f))
+        assertTrue(chartSideBySide(371f))
+        assertTrue(chartSideBySide(560f))
+    }
+
+    @Test
+    fun cartaComecaPelaFrotaDeQuemEstaNoAparelho() {
+        assertEquals(listOf(Side.PLAYER, Side.ENEMY), chartSides(Side.PLAYER))
+        // o convidado online joga do lado ENEMY do modelo e vê a própria frota primeiro
+        assertEquals(listOf(Side.ENEMY, Side.PLAYER), chartSides(Side.ENEMY))
     }
 }

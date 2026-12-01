@@ -213,6 +213,48 @@ class MatchTest {
         assertFalse(m.wonWithoutCombat(Side.PLAYER))
         assertFalse(m.wonWithoutCombat(Side.ENEMY))
     }
+
+    /**
+     * Carta da batalha (#188): cada tabuleiro mostra os tiros que a frota dele levou. Acerto
+     * (HIT+SUNK) e água (MISS) de board(side) precisam bater com o comparativo do atacante
+     * (side.other()); as marcas de varredura (SCAN_*) não são tiro.
+     */
+    private fun assertChartMatchesComparison(m: Match) {
+        Side.entries.forEach { side ->
+            val marks = m.board(side).marks.values
+            val attacker = side.other()
+            assertEquals(m.hitsOf(attacker), marks.count { it == Mark.HIT || it == Mark.SUNK }, "acertos em $side")
+            assertEquals(m.shotsOf(attacker) - m.hitsOf(attacker), marks.count { it == Mark.MISS }, "agua em $side")
+        }
+    }
+
+    @Test
+    fun cartaDeCadaFrotaBateComOComparativo() {
+        val m = battle(GameMode.TACTICAL)
+        // jogador varre com o sonar (marca SCAN_* sem ser tiro) e passa a vez
+        m.selectAbility(Ability.SONAR_PING)
+        m.act(Coord(1, 1))
+        assertChartMatchesComparison(m)
+        // inimigo afunda o destróier do jogador (linha 8) e erra
+        m.act(Coord(0, 8)); m.act(Coord(1, 8)); m.act(water)
+        assertChartMatchesComparison(m)
+        // jogador atira numa casa varrida pelo sonar (acerto) e usa o radar
+        assertEquals(ShotResult.HIT, m.act(Coord(0, 0))?.result)
+        m.selectAbility(Ability.AIR_RECON)
+        m.act(Coord(0, 6))
+        assertChartMatchesComparison(m)
+        // o resto da partida até o fim: cada um atira na próxima casa livre do outro
+        var guard = 0
+        while (m.phase == Phase.BATTLE && guard++ < 500) {
+            val next = (0 until BOARD_SIZE * BOARD_SIZE)
+                .map { Coord(it % BOARD_SIZE, it / BOARD_SIZE) }
+                .first { m.canAct(m.turnOwner, it) }
+            m.act(next)
+            assertChartMatchesComparison(m)
+        }
+        assertTrue(m.phase != Phase.BATTLE, "a partida terminou")
+        assertChartMatchesComparison(m)
+    }
 }
 
 // ---- #67: validar quem joga ----

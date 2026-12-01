@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -213,37 +213,7 @@ fun ResultScreen(state: AppState, match: Match) {
                     }
                     ResultSection.CHART -> {
                         Gap(20)
-                        // encerrada a partida as duas frotas se revelam: onde estavam os navios
-                        // e todos os tiros que cada uma levou, na cor do seu dono
-                        HudLabel(t(K.RESULT_CHART))
-                        Gap(6)
-                        BoardView(
-                            board = match.playerBoard,
-                            skin = state.skin,
-                            showShips = true,
-                            sweep = false,
-                            markTint = commanderColor(Side.PLAYER),
-                            overlay = match.enemyBoard,
-                            overlayTint = commanderColor(Side.ENEMY),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Gap(8)
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            listOf(Side.PLAYER, Side.ENEMY).forEach { side ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(9.dp).background(commanderColor(side)))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(
-                                        t(K.RESULT_FLEET_OF, match.sideName(side)).uppercase(),
-                                        style = NavalType.monoSmall,
-                                        color = commanderColor(side)
-                                    )
-                                }
-                            }
-                    }
+                        BattleChart(state, match)
                     }
                     ResultSection.LOCAL_STATS -> {
                         Gap(16)
@@ -962,4 +932,71 @@ private fun SectionHead(label: String, trailing: String? = null, trailingColor: 
         }
     }
     Gap(10)
+}
+
+/**
+ * Carta da batalha (#188): encerrada a partida as duas frotas se revelam, cada uma no próprio
+ * tabuleiro, com os tiros que levou na cor do dono. A de quem está no aparelho vem primeiro.
+ * Lado a lado quando a célula fica legível ([chartSideBySide]); senão, empilhadas.
+ */
+@Composable
+private fun BattleChart(state: AppState, match: Match) {
+    HudLabel(t(K.RESULT_CHART))
+    Gap(6)
+    val sides = chartSides(match.mySide)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // só a largura: dentro do verticalScroll a altura é infinita
+        if (chartSideBySide(maxWidth.value)) {
+            Column(Modifier.fillMaxWidth()) {
+                // rótulos numa linha própria: apelido de duas linhas não desalinha os tabuleiros
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(CHART_GAP_DP.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    sides.forEach { side -> FleetLabel(match, side, Modifier.weight(1f)) }
+                }
+                Gap(6)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(CHART_GAP_DP.dp)
+                ) {
+                    sides.forEach { side -> FleetBoard(state, match, side, Modifier.weight(1f)) }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                sides.forEachIndexed { i, side ->
+                    if (i > 0) Gap(14)
+                    FleetLabel(match, side, Modifier.fillMaxWidth())
+                    Gap(6)
+                    FleetBoard(state, match, side, Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FleetLabel(match: Match, side: Side, modifier: Modifier) {
+    Text(
+        t(K.RESULT_FLEET_OF, match.sideName(side)).uppercase(),
+        style = NavalType.monoSmall,
+        color = commanderColor(side),
+        maxLines = 2,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun FleetBoard(state: AppState, match: Match, side: Side, modifier: Modifier) {
+    // a frota do dono e os tiros que ela recebeu; navio afundado esmaece só aqui
+    BoardView(
+        board = match.board(side),
+        skin = state.skin,
+        showShips = true,
+        sweep = false,
+        markTint = commanderColor(side),
+        modifier = modifier
+    )
 }

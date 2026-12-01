@@ -1,5 +1,8 @@
 package br.com.navalbattle.ui
 
+import br.com.navalbattle.game.BOARD_SIZE
+import br.com.navalbattle.game.Side
+
 /** Blocos da coluna rolável do relatório de fim de partida (#103). */
 enum class ResultSection { HEADLINE, COMPARISON, CHART, LOCAL_STATS, REPLAY, RANKING, MILES, SOLO_STATS, CAREER }
 
@@ -18,3 +21,20 @@ fun resultSections(local: Boolean, online: Boolean, replay: Boolean = false): Li
     }
     else -> listOf(ResultSection.HEADLINE, ResultSection.SOLO_STATS, ResultSection.CAREER)
 }
+
+/** Menor célula legível da carta lado a lado (#188). Abaixo disso, os tabuleiros empilham. */
+const val CHART_MIN_CELL_DP = 16f
+
+/** Vão entre os dois tabuleiros da carta lado a lado (#188). */
+const val CHART_GAP_DP = 12f
+
+/**
+ * A carta da batalha (#188) põe os dois tabuleiros lado a lado se, dividindo a largura
+ * disponível com o vão, cada célula fica com pelo menos [CHART_MIN_CELL_DP]; senão empilha.
+ * [availableWidthDp] é a largura da seção (BoxWithConstraints), nunca a da tela.
+ */
+fun chartSideBySide(availableWidthDp: Float): Boolean =
+    (availableWidthDp - CHART_GAP_DP) / 2f / BOARD_SIZE >= CHART_MIN_CELL_DP
+
+/** Ordem das frotas na carta: a de quem está no aparelho primeiro (em cima/à esquerda), depois a do adversário. */
+fun chartSides(mySide: Side): List<Side> = listOf(mySide, mySide.other())

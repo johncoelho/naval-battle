@@ -70,9 +70,6 @@ fun BoardView(
     scan: ScanEvent? = null,
     /** Cor do dono desta frota: pinta as marcas para saber de quem é o navio atingido. */
     markTint: Color? = null,
-    /** Segunda frota desenhada na mesma carta (modo local): um mapa só para os dois. */
-    overlay: Board? = null,
-    overlayTint: Color? = null,
     onCellTap: (Coord) -> Unit = {}
 ) {
     val transition = rememberInfiniteTransition(label = "radar")
@@ -188,7 +185,6 @@ fun BoardView(
                 // isSunk lê os acertos, que não são estado observável: ler as marcas faz a
                 // camada redesenhar junto com elas (o navio afundado esmaece na hora certa)
                 board.marks.size
-                overlay?.marks?.size
                 val cell = size.width / BOARD_SIZE
                 for (i in 0..BOARD_SIZE) {
                     val p = i * cell
@@ -200,11 +196,6 @@ fun BoardView(
                         val sunk = board.isSunk(ship)
                         drawFleetShip(ship, cell, skin, if (sunk) 0.35f else 1f)
                         markTint?.let { drawShipOutline(ship, cell, it) }
-                    }
-                    overlay?.ships?.forEach { ship ->
-                        val sunk = overlay.isSunk(ship)
-                        drawFleetShip(ship, cell, skin, if (sunk) 0.35f else 1f)
-                        overlayTint?.let { drawShipOutline(ship, cell, it) }
                     }
                 }
             }
@@ -232,22 +223,6 @@ fun BoardView(
                     if (!markVisibleDuringRecon(coord, mark, activeReconRow, reconProgress)) return@forEach
                     val topLeft = Offset(coord.x * cell, coord.y * cell)
                     drawMark(mark, topLeft, cell, markTint)
-                }
-
-                // a segunda frota divide a mesma carta: quando as duas foram atingidas na
-                // mesma coordenada, a de baixo entra menor no canto para nenhuma sumir
-                overlay?.marks?.forEach { (coord, mark) ->
-                    val shared = board.marks.containsKey(coord)
-                    if (shared) {
-                        drawMark(
-                            mark,
-                            Offset(coord.x * cell + cell / 2f, coord.y * cell + cell / 2f),
-                            cell / 2f,
-                            overlayTint
-                        )
-                    } else {
-                        drawMark(mark, Offset(coord.x * cell, coord.y * cell), cell, overlayTint)
-                    }
                 }
 
                 preview?.let { ship ->
