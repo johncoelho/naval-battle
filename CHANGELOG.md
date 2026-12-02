@@ -9,6 +9,20 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.7] — 2026-12-02 · Rótulo "Sua frota" contra o bot e ensaio iOS do Passe (#189, #167)
+
+App 0.49.7 (versionCode 153). Refs #189, #167. **Sem dependência nova, sem mudança no servidor.** Um commit por item.
+
+### Corrigido
+- **#189:** no relatório contra o adversário virtual o rótulo da frota do jogador local saía "YOU'S FLEET" (EN),
+  "Frota de Você" (PT) e "Flota de Tú" (ES). Chave própria `RESULT_FLEET_YOURS` ("Sua frota" / "Your fleet" /
+  "Tu flota") e `Match.fleetLabel(side)`; `RESULT_FLEET_OF` fica só para apelido (adversário do bot, online, sala de
+  amigo, mesmo aparelho e rede local não mudam). Os outros usos de `sideName` com `K.YOU` foram conferidos: só o
+  rótulo de frota concordava com "de/'s". `FleetLabelTest` cobre PT, EN e ES.
+- **#167:** `ReviewRehearsalUITests.swift` (ensaio de revisão da Apple, `season_join_cta`): o CTA do Passe com saldo
+  espera até 30 s e, se falhar, a mensagem diz qual popup apareceu. Só teste de interface iOS; nada muda no app.
+  O ensaio **não foi disparado**: precisa do OK do John.
+
 ## [0.49.6] — 2026-12-01 · Carta da batalha: cada frota no próprio tabuleiro (#188)
 
 App 0.49.6 (versionCode 152). Refs #188. **Sem dependência nova, sem mudança no servidor.**

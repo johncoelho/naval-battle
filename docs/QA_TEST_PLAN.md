@@ -433,6 +433,7 @@ servidor: `supabase/tests/bots_ensaio.sql` (bloco que desfaz).
 | BOT-34 | P1 | Resultado contra o bot: "Ver replay da mira" (#139) | Os tiros do bot aparecem em ordem sobre a sua frota, tocam sozinhos (anterior, próximo, rever); "Fechar replay" volta ao resultado; a contagem "Tiro N de M" bate com os tiros dele no placar |
 | BOT-35 | P1 | Partida contra humano (casual e ranqueada) e abandono contra o bot (#139) | Humano: nenhum selo nem replay. Abandono: sem replay |
 | BOT-36 | P1 | Fim de partida contra o adversário virtual, casual e ranqueada (#188) | Carta da batalha com dois tabuleiros como no ON-31 (a sua frota primeiro); o replay da mira continua logo abaixo da carta |
+| BOT-37 | P1 | Fim de partida contra o adversário virtual, na carta da batalha, em EN, ES e PT (#189) | Rótulo da sua frota: "YOUR FLEET" / "TU FLOTA" / "SUA FROTA"; o do bot segue "<NOME>'S FLEET" / "FLOTA DE <NOME>" / "FROTA DE <NOME>". Nunca "YOU'S FLEET" nem "FROTA DE VOCÊ". Print de cada idioma |
 | GHOST-01 | P0 | Sala `waiting` rápida de 5 dias sem presença do anfitrião; QA02 toca em Partida rápida | A sala não aparece nem aceita QA02; ele cria a própria sala ou cai no balão; nenhum WO falso |
 | GHOST-02 | P0 | Sala `waiting` de código ou convite com mais de 2 dias | Fecha na limpeza; salas `7ebaf69c` e `bdabaaf2` aparecem como `abandoned` depois da migração |
 | GHOST-03 | P1 | WO legítimo: anfitrião some depois de aceitar | Vitória por ausência com o texto do WO e a milha devolvida |

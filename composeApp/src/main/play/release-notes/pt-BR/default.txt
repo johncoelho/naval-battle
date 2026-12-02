@@ -1,1 +1,1 @@
-No fim da partida, a Carta da batalha mostra cada frota no proprio tabuleiro, com o nome do dono: a sua com os tiros que recebeu e a do adversario com os tiros que voce deu. Lado a lado na tela larga, um embaixo do outro na estreita.
+Corrigido o rotulo da sua frota no relatorio da partida contra o adversario virtual: agora aparece "Sua frota" (em ingles "Your fleet", em espanhol "Tu flota") em vez de um texto sem sentido. Ajustes internos nos testes automaticos da loja da Apple.
