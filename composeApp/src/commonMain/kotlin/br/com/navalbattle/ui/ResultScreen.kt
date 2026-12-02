@@ -980,7 +980,7 @@ private fun BattleChart(state: AppState, match: Match) {
 @Composable
 private fun FleetLabel(match: Match, side: Side, modifier: Modifier) {
     Text(
-        t(K.RESULT_FLEET_OF, match.sideName(side)).uppercase(),
+        match.fleetLabel(side).uppercase(),
         style = NavalType.monoSmall,
         color = commanderColor(side),
         maxLines = 2,

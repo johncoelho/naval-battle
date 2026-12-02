@@ -313,6 +313,7 @@ enum class K(val pt: String, val en: String, val es: String) {
     RESULT_WON_BATTLE("Venceu a batalha", "Won the battle", "Ganó la batalla"),
     RESULT_CHART("Carta da batalha", "Battle chart", "Carta de la batalla"),
     RESULT_FLEET_OF("Frota de %s", "%s's fleet", "Flota de %s"),
+    RESULT_FLEET_YOURS("Sua frota", "Your fleet", "Tu flota"),
     RESULT_SHOTS_HITS("Tiros / acertos · precisão", "Shots / hits · accuracy", "Disparos / impactos · precisión"),
     RESULT_SHIPS_LEFT("Navios restantes", "Ships remaining", "Barcos restantes"),
     RESULT_SHOTS_FIRED("Tiros disparados", "Shots fired", "Disparos realizados"),

@@ -213,6 +213,14 @@ class Match(
             else nameTwo.ifBlank { t(K.NAMES_TWO) }
     }
 
+    /**
+     * Rótulo da frota de [side] ("Frota de X"). Contra a IA o lado local não tem apelido, então
+     * leva "Sua frota" em vez de "Frota de Você" (#189); apelido real segue "Frota de X".
+     */
+    fun fleetLabel(side: Side): String =
+        if (opponent == Opponent.AI && side == Side.PLAYER) t(K.RESULT_FLEET_YOURS)
+        else t(K.RESULT_FLEET_OF, sideName(side))
+
     // ---------------- posicionamento ----------------
 
     fun placementBoard(): Board = board(placingSide)
