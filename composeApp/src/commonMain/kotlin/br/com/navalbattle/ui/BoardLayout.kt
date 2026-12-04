@@ -36,10 +36,14 @@ internal const val MIN_FLEET_BOARD_DP = 200f
 internal const val FLEET_HEADER_DP = 50f
 
 /**
- * Altura da `AbilityColumn` sem rolar: título (14) + gap (8) + 4 linhas de 75 (botão 48 + 3 + rótulo 14 + 10 de folga)
- * + dica (14), arredondado para 340. O QA confere a medida real no BIG-11.
+ * Altura da faixa de habilidades sem rolar: título (14) + gap (8) + 4 linhas de 75 (botão 48 + 3 + rótulo 14 + 10 de
+ * folga) + folga (4) + dica em 1 linha (14), arredondado para 340. A dica fica fora da rolagem, abaixo da faixa
+ * inteira, na largura toda (#195). O QA confere a medida real no BIG-11.
  */
 internal const val ABILITY_STRIP_MIN_DP = 340f
+
+/** A mesma faixa no celular, onde a dica pode quebrar em 2 linhas (14 a mais, arredondado para 360) (#195). */
+internal const val PHONE_ABILITY_STRIP_MIN_DP = 360f
 
 /** Menor lado do alvo empilhado, mesmo em janela muito baixa. */
 internal const val STACKED_MIN_TARGET_DP = 160f
@@ -108,7 +112,7 @@ fun stackedTargetSideDp(contentWidthDp: Float, areaHeightDp: Float, phone: Boole
         // caberem inteiras (1080x2400 cortava a 4a); só encolhe quando a faixa ficaria abaixo do mínimo e nunca
         // passa do piso de celular
         if (!tactical) return content
-        val fitPhone = areaHeightDp.coerceAtLeast(0f) - BATTLE_CALLOUT_DP - ABILITY_STRIP_MIN_DP
+        val fitPhone = areaHeightDp.coerceAtLeast(0f) - BATTLE_CALLOUT_DP - PHONE_ABILITY_STRIP_MIN_DP
         return minOf(content, maxOf(fitPhone, PHONE_TACTICAL_MIN_TARGET_DP))
     }
     val fleetMin = FLEET_HEADER_DP + MIN_FLEET_BOARD_DP

@@ -375,7 +375,7 @@ fun BattleScreen(state: AppState, match: Match) {
                     }
                     OwnFleetPanel(state, match, viewSide, incomingImpact, incomingScan, Modifier.weight(1f))
                     if (match.mode == GameMode.TACTICAL) {
-                        AbilityColumn(state, match, Modifier.weight(0.6f), abilityUse)
+                        AbilityColumn(state, match, Modifier.weight(0.6f), onUse = abilityUse)
                     }
                 }
             } else {
@@ -420,8 +420,10 @@ fun BattleScreen(state: AppState, match: Match) {
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     OwnFleetPanel(state, match, viewSide, incomingImpact, incomingScan, Modifier.weight(1.1f))
-                                    AbilityColumn(state, match, Modifier.weight(1f), abilityUse)
+                                    AbilityColumn(state, match, Modifier.weight(1f), showHint = false, onUse = abilityUse)
                                 }
+                                // a dica usa a largura toda: na meia coluna ela passava de 2 linhas e saía cortada (#195)
+                                AbilityHint(match, Modifier.fillMaxWidth())
                             }
                             // clássico contra a IA ou em rede: só a frota própria, tela cheia
                             else -> OwnFleetPanel(state, match, viewSide, incomingImpact, incomingScan, Modifier.weight(1f))
@@ -635,16 +637,18 @@ private suspend fun playShot(
 
 /**
  * Ícone + descrição de efeito para cada habilidade, uma por linha — em vez do código
- * curto de antes, que exigia já saber o que "REC" ou "SNR" queriam dizer. Rola por
+ * curto de antes, que exigia já saber o que "REC" ou "SNR" queriam dizer. A lista rola por
  * conta própria: numa tela baixa (celular dobrável aberto na horizontal, tablet em
  * paisagem) ela encolhe pelo peso que o chamador reservou em vez de cortar a última
- * habilidade da lista.
+ * habilidade da lista. A [AbilityHint] fica fora da rolagem (#195), sempre inteira; com
+ * [showHint] falso o chamador a posiciona por conta própria.
  */
 @Composable
 private fun AbilityColumn(
     state: AppState,
     match: Match,
     modifier: Modifier = Modifier,
+    showHint: Boolean = true,
     onUse: (Ability, Boolean) -> Unit
 ) {
     val abilities = listOf(
@@ -653,44 +657,52 @@ private fun AbilityColumn(
         Ability.DOUBLE_BARRAGE,
         Ability.SMOKE
     )
-    Column(modifier.verticalScroll(rememberScrollState())) {
-        HudLabel(t(K.BATTLE_ABILITIES))
-        Gap(8)
-        abilities.forEach { ability ->
-            val ready = match.abilityAvailable(ability)
-            val charges = state.profile.chargesOf(ability)
-            // cartucho só entra em jogo quando a recarga é o único motivo bloqueando
-            val usingCharge = !ready && charges > 0 && match.abilityAvailable(ability, ignoreCooldown = true)
-            Row(
-                Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AbilityButton(
-                    ability = ability,
-                    name = ability.shortName,
-                    enabled = ready || usingCharge,
-                    selected = match.pendingAbility == ability,
-                    cooldown = match.abilityCooldown(ability)
+    Column(modifier) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            HudLabel(t(K.BATTLE_ABILITIES))
+            Gap(8)
+            abilities.forEach { ability ->
+                val ready = match.abilityAvailable(ability)
+                val charges = state.profile.chargesOf(ability)
+                // cartucho só entra em jogo quando a recarga é o único motivo bloqueando
+                val usingCharge = !ready && charges > 0 && match.abilityAvailable(ability, ignoreCooldown = true)
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (usingCharge) state.profile.consumeCharge(ability)
-                    onUse(ability, usingCharge)
-                }
-                GapW(8)
-                Column(Modifier.weight(1f)) {
-                    Text(ability.description, style = NavalType.monoSmall, color = Naval.muted)
-                    if (charges > 0) {
-                        HudLabel(
-                            t(K.BATTLE_ABILITY_CHARGE, charges.toString()),
-                            if (usingCharge) Naval.amberStrong else Naval.muted
-                        )
+                    AbilityButton(
+                        ability = ability,
+                        name = ability.shortName,
+                        enabled = ready || usingCharge,
+                        selected = match.pendingAbility == ability,
+                        cooldown = match.abilityCooldown(ability)
+                    ) {
+                        if (usingCharge) state.profile.consumeCharge(ability)
+                        onUse(ability, usingCharge)
+                    }
+                    GapW(8)
+                    Column(Modifier.weight(1f)) {
+                        Text(ability.description, style = NavalType.monoSmall, color = Naval.muted)
+                        if (charges > 0) {
+                            HudLabel(
+                                t(K.BATTLE_ABILITY_CHARGE, charges.toString()),
+                                if (usingCharge) Naval.amberStrong else Naval.muted
+                            )
+                        }
                     }
                 }
             }
         }
-        val hint = match.pendingAbility?.let { t(K.BATTLE_ABILITY_AIM, it.label) }
-            ?: t(K.BATTLE_ABILITY_HINT)
-        HudLabel(hint, if (match.pendingAbility != null) Naval.amberStrong else Naval.muted)
+        if (showHint) AbilityHint(match)
     }
+}
+
+/** O que fazer com as habilidades: o convite a tocar num ícone ou, com uma escolhida, a instrução de mira. */
+@Composable
+private fun AbilityHint(match: Match, modifier: Modifier = Modifier) {
+    val hint = match.pendingAbility?.let { t(K.BATTLE_ABILITY_AIM, it.label) }
+        ?: t(K.BATTLE_ABILITY_HINT)
+    HudLabel(hint, if (match.pendingAbility != null) Naval.amberStrong else Naval.muted, modifier.padding(top = 4.dp))
 }
 
 /** Emoji chega pronto (é o próprio glifo); grito de guerra chega como código e traduz aqui. Código desconhecido não vira texto. */

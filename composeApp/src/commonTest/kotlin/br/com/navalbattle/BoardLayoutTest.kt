@@ -6,6 +6,7 @@ import br.com.navalbattle.ui.BoardArrangement
 import br.com.navalbattle.ui.ABILITY_STRIP_MIN_DP
 import br.com.navalbattle.ui.FLEET_HEADER_DP
 import br.com.navalbattle.ui.MIN_FLEET_BOARD_DP
+import br.com.navalbattle.ui.PHONE_ABILITY_STRIP_MIN_DP
 import br.com.navalbattle.ui.PHONE_TACTICAL_MIN_TARGET_DP
 import br.com.navalbattle.ui.STACKED_MIN_TARGET_DP
 import br.com.navalbattle.ui.stackedContentWidthDp
@@ -168,7 +169,7 @@ class BoardLayoutTest {
             val faixa = area - BATTLE_CALLOUT_DP - alvo
             assertTrue(alvo < content, "o alvo devia ceder em area $area")
             assertTrue(alvo >= PHONE_TACTICAL_MIN_TARGET_DP, "abaixo do piso de celular em area $area")
-            if (alvo > PHONE_TACTICAL_MIN_TARGET_DP) assertTrue(faixa >= ABILITY_STRIP_MIN_DP, "faixa de $faixa dp em area $area")
+            if (alvo > PHONE_TACTICAL_MIN_TARGET_DP) assertTrue(faixa >= PHONE_ABILITY_STRIP_MIN_DP, "faixa de $faixa dp em area $area")
         }
     }
 
@@ -176,6 +177,19 @@ class BoardLayoutTest {
     fun celularTaticoNuncaFicaAbaixoDoPiso() {
         assertEquals(PHONE_TACTICAL_MIN_TARGET_DP, stackedTargetSideDp(stackedContentWidthDp(360f), 300f, phone = true, tactical = true))
         assertEquals(PHONE_TACTICAL_MIN_TARGET_DP, stackedTargetSideDp(stackedContentWidthDp(360f), 0f, phone = true, tactical = true))
+    }
+
+    // ---- #195: a dica abaixo das habilidades saia cortada no iPhone 16 Plus (EN/ES, 2 linhas ou mais) ----
+
+    @Test
+    fun celularTaticoReservaAsHabilidadesEADicaEmDuasLinhas() {
+        // iPhone 16 Plus (430x932 pt) e Android 1080x2400 (411x914 dp): area medida abaixo do topo, ~720 a ~750
+        listOf(430f to 719f, 411f to 700f, 411f to 746f).forEach { (largura, area) ->
+            val alvo = stackedTargetSideDp(stackedContentWidthDp(largura), area, phone = true, tactical = true)
+            val faixa = area - BATTLE_CALLOUT_DP - alvo
+            // 4 habilidades sem rolar (322) + dica em 2 linhas com a folga de cima (32)
+            assertTrue(faixa >= 354f, "faixa de $faixa dp em ${largura}x$area: a dica sai cortada")
+        }
     }
 
     @Test
