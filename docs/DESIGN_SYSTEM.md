@@ -207,6 +207,8 @@ o resto em `inkSoft` (sem `danger`: é casual). A página `site/j/` repete as co
 - **Dica das habilidades** (batalha Tática, #195): legenda de ação nunca é item de lista que rola. No empilhado vai
   abaixo da faixa de frota e habilidades, na largura toda (`HudLabel`, `muted`; `amberStrong` com a mira armada); no
   lado a lado fica presa abaixo da lista. Reserva da faixa: 360 dp no celular (dica em até 2 linhas), 340 dp nos demais.
+  **Exceção:** no empilhado, se a faixa menos 32 dp × escala da fonte não deixa 70 dp (um botão de habilidade
+  inteiro), a dica volta a ser o último item da lista que rola (`abilityHintFixed`); fixa, ela zeraria a faixa.
 - **Área segura**: `Modifier.navalSafeArea()` em todo contêiner de tela ou de véu de popup (barras do
   sistema + recorte da câmera, **sem o teclado**: o Android e o iOS já sobem a tela). O véu e o fundo vão até
   a borda; só o conteúdo recua.

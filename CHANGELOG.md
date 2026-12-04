@@ -19,7 +19,9 @@ App 0.50.1 (versionCode 156). Refs #195, #196. **Sem dependência nova, sem muda
   rolagem: no layout empilhado fica abaixo da faixa de frota e habilidades, na largura toda; no lado a lado, presa
   abaixo da lista. No celular a faixa passa a reservar 360 dp (`PHONE_ABILITY_STRIP_MIN_DP`), então o alvo cede até
   20 dp quando falta altura, com o mesmo piso de 250 dp; tablet e dobrável seguem com 340 dp. A instrução de mira usa
-  o mesmo lugar. Caso novo em `BoardLayoutTest`; BIG-12 no `QA_TEST_PLAN`.
+  o mesmo lugar. Exceção para tela baixa ou fonte grande (320x568, por exemplo): se acima da dica fixa não sobra um
+  botão de habilidade inteiro, ela volta a ser o último item da lista que rola (`abilityHintFixed`). Casos novos em
+  `BoardLayoutTest`; BIG-12 no `QA_TEST_PLAN`.
 - **#196:** sonar e reconhecimento aéreo com exatamente 1 contato diziam "1 embarcações no setor", "1 vessels…" e
   "1 embarcaciones…". Chaves `CALL_SONAR_CONTACTS_ONE` e `CALL_RECON_CONTACTS_ONE` nos três idiomas, escolhidas por
   `tSonarContacts` e `tReconContacts`; 2 ou mais e nenhum contato seguem como antes. `ScanTextTest` e caso IA-10.

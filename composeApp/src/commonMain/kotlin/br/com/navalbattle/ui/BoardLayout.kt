@@ -45,6 +45,20 @@ internal const val ABILITY_STRIP_MIN_DP = 340f
 /** A mesma faixa no celular, onde a dica pode quebrar em 2 linhas (14 a mais, arredondado para 360) (#195). */
 internal const val PHONE_ABILITY_STRIP_MIN_DP = 360f
 
+/** Folga mais a dica em 2 linhas com fonte 1x; cresce com a fonte do sistema (#195). */
+private const val ABILITY_HINT_RESERVE_DP = 32f
+
+/** O que a lista precisa para mostrar o primeiro botão inteiro: título (14) + gap (8) + botão (48). */
+private const val ABILITY_FIRST_BUTTON_DP = 70f
+
+/**
+ * No tático empilhado, a dica fica fixa abaixo da faixa (#195) só quando ainda sobra um botão de habilidade inteiro
+ * acima dela. Em tela baixa ou fonte grande ela volta a ser o último item da lista que rola: fixa, é medida antes
+ * e zeraria as habilidades e a frota. [stripDp] é a altura da faixa (área medida menos alvo e anúncio).
+ */
+fun abilityHintFixed(stripDp: Float, fontScale: Float): Boolean =
+    stripDp - ABILITY_HINT_RESERVE_DP * fontScale >= ABILITY_FIRST_BUTTON_DP
+
 /** Menor lado do alvo empilhado, mesmo em janela muito baixa. */
 internal const val STACKED_MIN_TARGET_DP = 160f
 

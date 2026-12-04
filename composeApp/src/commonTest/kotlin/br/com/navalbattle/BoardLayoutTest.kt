@@ -4,6 +4,7 @@ import br.com.navalbattle.ui.BATTLE_CHROME_DP
 import br.com.navalbattle.ui.BATTLE_CALLOUT_DP
 import br.com.navalbattle.ui.BoardArrangement
 import br.com.navalbattle.ui.ABILITY_STRIP_MIN_DP
+import br.com.navalbattle.ui.abilityHintFixed
 import br.com.navalbattle.ui.FLEET_HEADER_DP
 import br.com.navalbattle.ui.MIN_FLEET_BOARD_DP
 import br.com.navalbattle.ui.PHONE_ABILITY_STRIP_MIN_DP
@@ -17,6 +18,7 @@ import br.com.navalbattle.ui.placementBoardSideDp
 import br.com.navalbattle.ui.boardLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class BoardLayoutTest {
@@ -190,6 +192,22 @@ class BoardLayoutTest {
             // 4 habilidades sem rolar (322) + dica em 2 linhas com a folga de cima (32)
             assertTrue(faixa >= 354f, "faixa de $faixa dp em ${largura}x$area: a dica sai cortada")
         }
+    }
+
+    private fun faixaTatica(largura: Float, area: Float): Float =
+        area - BATTLE_CALLOUT_DP - stackedTargetSideDp(stackedContentWidthDp(largura), area, phone = true, tactical = true)
+
+    @Test
+    fun dicaFicaFixaQuandoSobraUmBotaoDeHabilidade() {
+        assertTrue(abilityHintFixed(faixaTatica(411f, 700f), fontScale = 1f), "celular comum")
+        assertTrue(abilityHintFixed(faixaTatica(360f, 450f), fontScale = 1f), "360x640 com fonte 1x")
+    }
+
+    @Test
+    fun dicaVoltaParaAListaEmTelaBaixaOuFonteGrande() {
+        assertFalse(abilityHintFixed(faixaTatica(360f, 385f), fontScale = 2f), "360x640 com fonte 2x")
+        assertFalse(abilityHintFixed(faixaTatica(320f, 375f), fontScale = 1f), "320x568")
+        assertFalse(abilityHintFixed(stripDp = -10f, fontScale = 1f), "faixa sem altura")
     }
 
     @Test

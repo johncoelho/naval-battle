@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -382,9 +383,10 @@ fun BattleScreen(state: AppState, match: Match) {
                 // empilhado (#66): o alvo usa a altura REAL que sobra abaixo do topo (medida aqui) e a faixa de
                 // frota/habilidades mantém o mínimo; a conta antiga, com constantes estimadas, deixava ~157 dp
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val areaHeightDp = maxHeight.value
                     val targetSide = stackedTargetSideDp(
                         contentWidthDp = stackedContentWidthDp(windowWidthDp),
-                        areaHeightDp = maxHeight.value,
+                        areaHeightDp = areaHeightDp,
                         phone = windowWidthDp < PHONE_MAX_WIDTH_DP,
                         tactical = match.mode == GameMode.TACTICAL
                     )
@@ -415,15 +417,24 @@ fun BattleScreen(state: AppState, match: Match) {
                             // tático contra a IA ou em rede: frota própria à esquerda, habilidades
                             // à direita, lado a lado — as duas coisas cabem na mesma faixa
                             match.mode == GameMode.TACTICAL -> {
+                                // em tela baixa ou fonte grande a dica fixa zeraria a faixa: ela volta para a lista
+                                val hintFixed = abilityHintFixed(
+                                    stripDp = areaHeightDp - targetSide - BATTLE_CALLOUT_DP,
+                                    fontScale = LocalDensity.current.fontScale
+                                )
                                 Row(
                                     Modifier.fillMaxWidth().weight(1f),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     OwnFleetPanel(state, match, viewSide, incomingImpact, incomingScan, Modifier.weight(1.1f))
-                                    AbilityColumn(state, match, Modifier.weight(1f), showHint = false, onUse = abilityUse)
+                                    AbilityColumn(
+                                        state, match, Modifier.weight(1f),
+                                        hintPlace = if (hintFixed) HintPlace.CALLER else HintPlace.SCROLLS,
+                                        onUse = abilityUse
+                                    )
                                 }
                                 // a dica usa a largura toda: na meia coluna ela passava de 2 linhas e saía cortada (#195)
-                                AbilityHint(match, Modifier.fillMaxWidth())
+                                if (hintFixed) AbilityHint(match, Modifier.fillMaxWidth())
                             }
                             // clássico contra a IA ou em rede: só a frota própria, tela cheia
                             else -> OwnFleetPanel(state, match, viewSide, incomingImpact, incomingScan, Modifier.weight(1f))
@@ -635,20 +646,32 @@ private suspend fun playShot(
     }
 }
 
+/** Onde a [AbilityColumn] põe a dica (#195). */
+private enum class HintPlace {
+    /** Presa abaixo da lista, fora da rolagem. */
+    PINNED,
+
+    /** Último item da lista que rola: faixa baixa demais para a dica fixa ([abilityHintFixed]). */
+    SCROLLS,
+
+    /** Quem chama desenha a [AbilityHint] por conta própria. */
+    CALLER
+}
+
 /**
  * Ícone + descrição de efeito para cada habilidade, uma por linha — em vez do código
  * curto de antes, que exigia já saber o que "REC" ou "SNR" queriam dizer. A lista rola por
  * conta própria: numa tela baixa (celular dobrável aberto na horizontal, tablet em
  * paisagem) ela encolhe pelo peso que o chamador reservou em vez de cortar a última
- * habilidade da lista. A [AbilityHint] fica fora da rolagem (#195), sempre inteira; com
- * [showHint] falso o chamador a posiciona por conta própria.
+ * habilidade da lista. A [AbilityHint] fica onde [hintPlace] mandar: em regra fora da rolagem
+ * (#195), sempre inteira.
  */
 @Composable
 private fun AbilityColumn(
     state: AppState,
     match: Match,
     modifier: Modifier = Modifier,
-    showHint: Boolean = true,
+    hintPlace: HintPlace = HintPlace.PINNED,
     onUse: (Ability, Boolean) -> Unit
 ) {
     val abilities = listOf(
@@ -692,8 +715,9 @@ private fun AbilityColumn(
                     }
                 }
             }
+            if (hintPlace == HintPlace.SCROLLS) AbilityHint(match)
         }
-        if (showHint) AbilityHint(match)
+        if (hintPlace == HintPlace.PINNED) AbilityHint(match)
     }
 }
 
