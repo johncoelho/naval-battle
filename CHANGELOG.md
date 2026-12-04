@@ -9,6 +9,33 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [Sem versão do app] — 2026-12-04 · Capturas EN/ES da App Store geradas no CI (#192)
+
+Só CI, alvo de teste de UI, ferramentas e documentação; **sem versão do app, sem mudança no `composeApp/`, sem
+dependência nova, sem banco** (commit `[skip ci]`). Refs #192 (parte da #126). Nada é enviado à Apple.
+
+### Adicionado
+- `ios-qa.yml`, modo **`capturas-loja`** (`gh workflow run ios-qa.yml -f modo=capturas-loja`): as 4 capturas de iPhone
+  da App Store em **en-US e es-MX** no iPhone 16 Plus (1290x2796), como convidado e **sem conta nem segredo**. Telas:
+  `1-sonar` (aviso da varredura de sonar, batalha tática contra a IA), `2-tiro-duplo` (aviso da barragem dupla),
+  `3-navio-afundado` (navio da IA afundado) e `4-relatorio` (relatório de 2 jogadores no mesmo aparelho, Clássico, com
+  a carta das duas frotas e "New match/Nueva partida": opção A do desenho, decidida pelo PO).
+- Teste de UI `iosApp/iosAppShots/AppStoreShotsUITests.swift` (só roda com `CAPTURAS_LOJA=1`) e plano
+  `iosApp/iosApp-Capturas.xctestplan` (configurações `en-US` e `es-MX`, plano não padrão do esquema `iosApp-Shots`).
+  A grade é um Canvas: o teste não usa pixel fixo e se calibra pelos avisos dos tiros ("B4"). PNG sem canal alfa;
+  cada captura tem o texto da tela varrido contra `tools/ios-forbidden-terms.txt` e contra textos em português.
+- `tools/ios-qa/semear-capturas-loja.py`: grava antes da 1ª abertura só `lang`, `welcome_done`, `guided_done` e as
+  etapas do funil anônimo (#186) já "enviadas" (+ `funnel_device_internal`); recusa plist com chave de conta. Depois
+  de cada idioma o workflow prova no plist que o funil ficou intacto e que não surgiu `uid`/`token`.
+- Portão no próprio run: 4 PNGs por idioma, 1290x2796, `hasAlpha: no`, md5 distintos e varredura OK, com
+  `capturas-loja.md` no resumo do job. Artefato `ios-capturas-loja-<run>` (só PNGs e o `.md`, 30 dias) e diagnóstico
+  separado `ios-capturas-loja-diag-<run>` (7 dias).
+
+### Alterado
+- `ios-qa.yml`: grupo de concorrência próprio para `capturas-loja` (disparar o modo não cancela um ensaio em
+  andamento) e limite de 90 min só neste modo. Os modos `qa`, `capturas-iap` e `ensaio-revisao` seguem iguais; o
+  título do run ("QA iOS (capturas-loja)") não confunde o portão do `ios-release.yml`.
+
 ## [0.50.0] — 2026-12-04 · Opção "Música na batalha" nos Ajustes (#170)
 
 App 0.50.0 (versionCode 155). Refs #170. **Sem dependência nova, sem mudança no servidor.**

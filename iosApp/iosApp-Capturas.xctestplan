@@ -1,0 +1,36 @@
+{
+  "configurations" : [
+    {
+      "id" : "C1920000-0000-0000-0000-000000000001",
+      "name" : "en-US",
+      "options" : {
+        "language" : "en",
+        "region" : "US"
+      }
+    },
+    {
+      "id" : "C1920000-0000-0000-0000-000000000002",
+      "name" : "es-MX",
+      "options" : {
+        "language" : "es-MX",
+        "region" : "MX"
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "selectedTests" : [
+        "AppStoreShotsUITests"
+      ],
+      "target" : {
+        "containerPath" : "container:iosApp.xcodeproj",
+        "identifier" : "1A000000000000000000001C",
+        "name" : "iosAppShots"
+      }
+    }
+  ],
+  "version" : 1
+}

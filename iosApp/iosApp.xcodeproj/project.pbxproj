@@ -12,6 +12,7 @@
 		1A0000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000006 /* Assets.xcassets */; };
 		1A0000000000000000000018 /* StoreShotsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000019 /* StoreShotsUITests.swift */; };
 		1A0000000000000000000026 /* ReviewRehearsalUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000025 /* ReviewRehearsalUITests.swift */; };
+		1A0000000000000000000027 /* AppStoreShotsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000028 /* AppStoreShotsUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,6 +33,7 @@
 		1A0000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1A0000000000000000000019 /* StoreShotsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreShotsUITests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000025 /* ReviewRehearsalUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRehearsalUITests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000028 /* AppStoreShotsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreShotsUITests.swift; sourceTree = "<group>"; };
 		1A000000000000000000001A /* iosAppShots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppShots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -87,6 +89,7 @@
 			children = (
 				1A0000000000000000000019 /* StoreShotsUITests.swift */,
 				1A0000000000000000000025 /* ReviewRehearsalUITests.swift */,
+				1A0000000000000000000028 /* AppStoreShotsUITests.swift */,
 			);
 			path = iosAppShots;
 			sourceTree = "<group>";
@@ -215,6 +218,7 @@
 			files = (
 				1A0000000000000000000018 /* StoreShotsUITests.swift in Sources */,
 				1A0000000000000000000026 /* ReviewRehearsalUITests.swift in Sources */,
+				1A0000000000000000000027 /* AppStoreShotsUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

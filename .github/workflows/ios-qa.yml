@@ -14,6 +14,11 @@ name: QA iOS no simulador
 # texto das telas contra tools/ios-forbidden-terms.txt. Saída: PNGs e ensaio-revisao.md (RESULTADO: VERDE ou VERMELHO).
 # Ensaio vermelho = não enviar. Nunca digita senha nem fotografa a folha de login do Apple ID. O ios-release.yml confere se há
 # ensaio verde no mesmo SHA antes de enviar (portão, ver a variável IOS_REVIEW_GATE).
+# Modo capturas-loja (#192): as 4 capturas de iPhone da App Store em en-US e es-MX (iPhone 16 Plus, 1290x2796), como
+# convidado e SEM conta nem segredo: tools/ios-qa/semear-capturas-loja.py grava só idioma, welcome_done/guided_done e o
+# funil anônimo já "enviado" antes da 1ª abertura; teste de UI iosApp/iosAppShots/AppStoreShotsUITests.swift (plano
+# iosApp-Capturas). Portão: 4 PNGs por idioma, 1290x2796, sem alfa, distintos e com a varredura de texto OK. Artefato
+# ios-capturas-loja-<run> (só PNGs e capturas-loja.md). Nada vai à Apple; o repositório é público, por isso nada de conta.
 # Ver docs/BUILD.md (seção iOS), docs/QA_TEST_PLAN.md (IOS-SIM-*) e tools/ios-qa/README.md.
 
 # o título da execução leva o modo: o portão do ios-release.yml procura "ensaio-revisao" no mesmo SHA
@@ -23,9 +28,9 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "qa = roteiros de toque (#116); capturas-iap = capturas de revisão da compra, iPhone Plus 6,7 pol (#65); ensaio-revisao = ensaio da revisão da Apple no iPad (#118)"
+        description: "qa = roteiros de toque (#116); capturas-iap = capturas de revisão da compra, iPhone Plus 6,7 pol (#65); ensaio-revisao = ensaio da revisão da Apple no iPad (#118); capturas-loja = capturas da App Store em en-US e es-MX, sem conta (#192)"
         type: choice
-        options: [qa, capturas-iap, ensaio-revisao]
+        options: [qa, capturas-iap, ensaio-revisao, capturas-loja]
         default: qa
       estado:
         description: "só no ensaio-revisao: estado da conta demo, preparado antes por tools/ios-qa/demo-estado.sql (sem-saldo = o Passe mostra Dobrões insuficientes e o atalho para a loja; com-saldo = o Passe entra e mostra Tudo certo). Rode os dois no mesmo SHA"
@@ -36,21 +41,22 @@ on:
 permissions:
   contents: read
 
+# capturas-loja corre num grupo próprio: dispará-lo não cancela um ensaio em andamento (#192)
 concurrency:
-  group: ios-qa
+  group: ${{ inputs.modo == 'capturas-loja' && 'ios-qa-capturas-loja' || 'ios-qa' }}
   cancel-in-progress: true
 
 env:
   MAESTRO_VERSION: "1.41.0"   # fixa; subir só com ensaio verde
   # modelo do simulador; conferir no 1o ensaio se a imagem tem. O Plus é 1290x2796 (6,7 pol), tamanho aceito pela Apple
-  SIM_DEVICE: ${{ inputs.modo == 'capturas-iap' && 'iPhone 16 Plus' || inputs.modo == 'ensaio-revisao' && 'iPad Air 11-inch (M3)' || 'iPhone 16' }}
+  SIM_DEVICE: ${{ (inputs.modo == 'capturas-iap' || inputs.modo == 'capturas-loja') && 'iPhone 16 Plus' || inputs.modo == 'ensaio-revisao' && 'iPad Air 11-inch (M3)' || 'iPhone 16' }}
   MODO: ${{ inputs.modo || 'qa' }}
   APP_ID: br.com.navalbattle
 
 jobs:
   qa:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: ${{ inputs.modo == 'capturas-loja' && 90 || 60 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -271,8 +277,204 @@ jobs:
           sleep 3
           [ $RC -eq 0 ] && [ $RC2 -eq 0 ]
 
+      # ---- capturas-loja (#192): sem conta, sem segredo, nada vai à Apple ----
+      - name: Compila o teste de UI das capturas da loja (uma vez para os dois idiomas)
+        if: env.MODO == 'capturas-loja'
+        run: |
+          DD="$RUNNER_TEMP/dd-capturas"
+          echo "DD=$DD" >> "$GITHUB_ENV"
+          PLANO=iosApp-Capturas
+          set +e
+          xcodebuild build-for-testing \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp-Shots \
+            -testPlan "$PLANO" \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$DD" \
+            CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/bft.log" 2>&1
+          RC=$?
+          if [ $RC -ne 0 ] && grep -qi "test plan" "$RUNNER_TEMP/bft.log"; then
+            # o desenho aceita o plano atual: o idioma do app vem do lang semeado
+            echo "::warning::Plano iosApp-Capturas recusado pelo xcodebuild; seguindo com iosApp-Shots (idioma vem do lang semeado)."
+            PLANO=iosApp-Shots
+            xcodebuild build-for-testing \
+              -project iosApp/iosApp.xcodeproj \
+              -scheme iosApp-Shots \
+              -testPlan "$PLANO" \
+              -destination "platform=iOS Simulator,id=$UDID" \
+              -derivedDataPath "$DD" \
+              CODE_SIGNING_ALLOWED=NO \
+              > "$RUNNER_TEMP/bft.log" 2>&1
+            RC=$?
+          fi
+          grep -E "error:|\*\* (TEST BUILD|BUILD) " "$RUNNER_TEMP/bft.log" | head -n 80 || true
+          tail -n 30 "$RUNNER_TEMP/bft.log"
+          echo "PLANO=$PLANO" >> "$GITHUB_ENV"
+          exit $RC
+
+      - name: Capturas da loja en-US e es-MX (XCUITest, convidado, sem conta)
+        if: env.MODO == 'capturas-loja'
+        env:
+          TEST_RUNNER_CAPTURAS_LOJA: "1"
+        run: |
+          APP="$DD/Build/Products/Debug-iphonesimulator/iosApp.app"
+          [ -d "$APP" ] || { echo "::error::App do build-for-testing não achado em $APP"; exit 1; }
+          OUT="$(pwd)/qa-out/capturas-loja"
+          DIAG="$(pwd)/qa-out/capturas-loja-diag"
+          mkdir -p "$OUT" "$DIAG"
+          export TEST_RUNNER_TERMS_FILE="$(pwd)/tools/ios-forbidden-terms.txt"
+          export TEST_RUNNER_RELATORIO="$DIAG/varredura.txt"
+          : > "$TEST_RUNNER_RELATORIO"
+          STATUS_BAR="--time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3"
+          FALHOU=0
+
+          preparar() {  # $1 idioma do sistema, $2 locale, $3 lang do app
+            xcrun simctl uninstall "$UDID" "$APP_ID" || true
+            xcrun simctl install "$UDID" "$APP"
+            # contêiner de dados SEM abrir o app (abrir mandaria first_open anônimo ao banco)
+            APPDATA=$(xcrun simctl get_app_container "$UDID" "$APP_ID" data 2>/dev/null || true)
+            if [ -z "$APPDATA" ] || [ ! -d "$APPDATA" ]; then
+              echo "::error::Contêiner de dados não existe depois de instalar; o app não é aberto para criá-lo (contadores anônimos)."
+              return 1
+            fi
+            PLIST="$APPDATA/Library/Preferences/$APP_ID.plist"
+            xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$1"
+            xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$2"
+            # desliga para o cfprefsd não segurar a versão antiga do plist
+            xcrun simctl shutdown "$UDID"
+            python3 tools/ios-qa/semear-capturas-loja.py "$PLIST" "$3" || return 1
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl status_bar "$UDID" override $STATUS_BAR
+          }
+
+          provar_sem_envio() {  # funil anônimo intacto e nenhuma conta no plist depois do teste
+            xcrun simctl shutdown "$UDID" || true
+            local ok=0
+            for k in funnel_open_first funnel_open_welcome funnel_open_login funnel_open_guest_match funnel_device_internal; do
+              v=$(plutil -extract "$k" raw -o - "$PLIST" 2>/dev/null || echo "?")
+              if [ "$v" != "1" ]; then echo "::error::$k = $v depois do teste (esperado 1): o app pode ter mandado contador anônimo."; ok=1; fi
+            done
+            for k in uid email token refresh; do
+              if plutil -extract "$k" raw -o - "$PLIST" >/dev/null 2>&1; then echo "::error::chave de conta $k apareceu no plist."; ok=1; fi
+            done
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            return $ok
+          }
+
+          for par in "en-US en en_US en" "es-MX es-MX es_MX es"; do
+            set -- $par
+            IDIOMA=$1
+            mkdir -p "$OUT/$IDIOMA" "$DIAG/$IDIOMA"
+            for tentativa in 1 2; do
+              rm -f "$OUT/$IDIOMA"/*.png
+              preparar "$2" "$3" "$4" || { FALHOU=1; break; }
+              RES="$RUNNER_TEMP/capturas-$IDIOMA.xcresult"
+              rm -rf "$RES"
+              CONFIG=()
+              [ "$PLANO" = "iosApp-Capturas" ] && CONFIG=(-only-test-configuration "$IDIOMA")
+              set +e
+              TEST_RUNNER_IDIOMA="$IDIOMA" TEST_RUNNER_SHOTS_DIR="$OUT/$IDIOMA" TEST_RUNNER_DIAG_DIR="$DIAG/$IDIOMA" \
+              xcodebuild test-without-building \
+                -project iosApp/iosApp.xcodeproj \
+                -scheme iosApp-Shots \
+                -testPlan "$PLANO" \
+                "${CONFIG[@]}" \
+                -only-testing:iosAppShots/AppStoreShotsUITests \
+                -destination "platform=iOS Simulator,id=$UDID" \
+                -derivedDataPath "$DD" \
+                -resultBundlePath "$RES" \
+                -test-timeouts-enabled YES \
+                -default-test-execution-time-allowance 1080 \
+                -maximum-test-execution-time-allowance 1080 \
+                > "$RUNNER_TEMP/capturas-$IDIOMA.log" 2>&1
+              RC=$?
+              set -e
+              grep -E "CAPLOJA|error:|failed|passed|Test Case|Executed" "$RUNNER_TEMP/capturas-$IDIOMA.log" | tail -n 400 || true
+              echo "xcodebuild ($IDIOMA, tentativa $tentativa) saiu com $RC"
+              # o xcresult guarda a árvore e os textos da tela: nada dele sai do runner
+              rm -rf "$RES"
+              provar_sem_envio || { FALHOU=1; break; }
+              [ $RC -eq 0 ] && break
+              # só repete falha de infraestrutura: o teste nem chegou a escrever no relatório deste idioma
+              if grep -q " $IDIOMA " "$TEST_RUNNER_RELATORIO"; then FALHOU=1; break; fi
+              [ $tentativa -eq 2 ] && FALHOU=1
+            done
+          done
+          rm -f "$RUNNER_TEMP"/capturas-*.log
+          # nada além de PNG na pasta do artefato
+          find "$OUT" -type f ! -name '*.png' -delete
+          ls -lR "$OUT" "$DIAG"
+          exit $FALHOU
+
+      - name: Portão das capturas da loja (8 PNGs, 1290x2796, sem alfa, distintos, varredura OK)
+        if: always() && env.MODO == 'capturas-loja'
+        run: |
+          set +e
+          OUT=qa-out/capturas-loja
+          REL="qa-out/capturas-loja-diag/varredura.txt"
+          MD="$OUT/capturas-loja.md"
+          mkdir -p "$OUT"
+          ERROS=0
+          {
+            echo "## Capturas da App Store (#192) · run ${{ github.run_id }} · ${{ github.sha }}"
+            echo
+            echo "| Idioma | Arquivo | Dimensões | Alfa | Varredura |"
+            echo "|---|---|---|---|---|"
+          } > "$MD"
+          seen=""
+          for IDIOMA in en-US es-MX; do
+            n=$( (ls "$OUT/$IDIOMA"/*.png 2>/dev/null || true) | wc -l | tr -d ' ')
+            if [ "$n" != "4" ]; then echo "::error::$IDIOMA tem $n PNGs (esperado 4)"; ERROS=1; fi
+            for f in 1-sonar 2-tiro-duplo 3-navio-afundado 4-relatorio; do
+              P="$OUT/$IDIOMA/$f.png"
+              if [ ! -f "$P" ]; then echo "| $IDIOMA | $f.png | falta | | |" >> "$MD"; echo "::error::falta $IDIOMA/$f.png"; ERROS=1; continue; fi
+              W=$(sips -g pixelWidth "$P" | awk '/pixelWidth/{print $2}')
+              H=$(sips -g pixelHeight "$P" | awk '/pixelHeight/{print $2}')
+              A=$(sips -g hasAlpha "$P" | awk '/hasAlpha/{print $2}')
+              V=$( (grep -E "^VARREDURA $IDIOMA $f.png " "$REL" 2>/dev/null || true) | tail -n 1 | awk '{print $4}')
+              echo "| $IDIOMA | $f.png | ${W}x${H} | $A | ${V:-sem registro} |" >> "$MD"
+              [ "${W}x${H}" = "1290x2796" ] || { echo "::error::$IDIOMA/$f.png com ${W}x${H} (esperado 1290x2796)"; ERROS=1; }
+              [ "$A" = "no" ] || { echo "::error::$IDIOMA/$f.png com canal alfa ($A)"; ERROS=1; }
+              [ "$V" = "OK" ] || { echo "::error::$IDIOMA/$f.png sem varredura OK (${V:-sem registro})"; ERROS=1; }
+              h=$(md5 -q "$P")
+              case " $seen " in *" $h "*) echo "::error::$IDIOMA/$f.png repete outra captura"; ERROS=1;; esac
+              seen="$seen $h"
+            done
+          done
+          {
+            echo
+            if [ $ERROS -eq 0 ]; then echo "RESULTADO: VERDE"; else echo "RESULTADO: VERMELHO"; fi
+            echo
+            echo "Varredura de texto (termos proibidos e português):"
+            echo
+            grep -E "^(VARREDURA|FALHA) " "$REL" 2>/dev/null | sed 's/^/- /' || echo "- sem registro"
+          } >> "$MD"
+          cat "$MD" >> "$GITHUB_STEP_SUMMARY"
+          exit $ERROS
+
+      - name: Sobe as capturas da loja (só PNGs e capturas-loja.md)
+        if: always() && env.MODO == 'capturas-loja'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-capturas-loja-${{ github.run_id }}
+          path: qa-out/capturas-loja/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Sobe o diagnóstico das capturas da loja
+        if: always() && env.MODO == 'capturas-loja'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-capturas-loja-diag-${{ github.run_id }}
+          path: qa-out/capturas-loja-diag/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Sobe prints, vídeo e relatório
-        if: always()
+        if: always() && env.MODO != 'capturas-loja'
         uses: actions/upload-artifact@v4
         with:
           name: ios-qa-${{ github.run_id }}
