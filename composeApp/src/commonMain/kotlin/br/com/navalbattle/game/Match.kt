@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import kotlin.random.Random
 import br.com.navalbattle.i18n.K
 import br.com.navalbattle.i18n.t
+import br.com.navalbattle.i18n.tReconContacts
+import br.com.navalbattle.i18n.tSonarContacts
 
 enum class Phase { PLACEMENT, BATTLE, RESULT }
 
@@ -467,7 +469,7 @@ class Match(
                 if (worked) {
                     val found = (0 until BOARD_SIZE).count { x -> target.marks[Coord(x, coord.y)] == Mark.SCAN_HOT }
                     lastScan = ScanEvent(ScanKind.RECON, attacker.other(), row = coord.y, found = found, id = nextId())
-                    if (found > 0) say(t(K.CALL_RECON), t(K.CALL_RECON_CONTACTS, found), Tone.SCAN)
+                    if (found > 0) say(t(K.CALL_RECON), tReconContacts(found), Tone.SCAN)
                     else say(t(K.CALL_RECON), t(K.CALL_RECON_NONE), Tone.SCAN)
                 } else say(t(K.CALL_SCAN_FAIL), t(K.CALL_SCAN_FAIL_SUB), Tone.MISS)
                 endTurn()
@@ -484,7 +486,7 @@ class Match(
                         (-1..1).count { dx -> target.marks[Coord(coord.x + dx, coord.y + dy)] == Mark.SCAN_HOT }
                     }
                     lastScan = ScanEvent(ScanKind.SONAR, attacker.other(), coord = coord, found = found, id = nextId())
-                    if (found > 0) say(t(K.CALL_SONAR), t(K.CALL_SONAR_CONTACTS, found), Tone.SCAN)
+                    if (found > 0) say(t(K.CALL_SONAR), tSonarContacts(found), Tone.SCAN)
                     else say(t(K.CALL_SONAR), t(K.CALL_SONAR_NONE), Tone.SCAN)
                 } else say(t(K.CALL_SCAN_FAIL), t(K.CALL_SCAN_FAIL_SUB), Tone.MISS)
                 endTurn()

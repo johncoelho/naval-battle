@@ -57,6 +57,14 @@ fun t(key: K, a: Any, b: Any): String = t(key).replace("%1", a.toString()).repla
 fun tMilesBalance(miles: Int): String =
     if (miles == 1) t(K.MILES_BALANCE_ONE, miles) else t(K.MILES_BALANCE, miles)
 
+/** Aviso do reconhecimento aéreo: "1 embarcação" no singular (#196). Sem contato é outro texto ([K.CALL_RECON_NONE]). */
+fun tReconContacts(found: Int): String =
+    if (found == 1) t(K.CALL_RECON_CONTACTS_ONE, found) else t(K.CALL_RECON_CONTACTS, found)
+
+/** Aviso do sonar, com a mesma regra do singular (#196). */
+fun tSonarContacts(found: Int): String =
+    if (found == 1) t(K.CALL_SONAR_CONTACTS_ONE, found) else t(K.CALL_SONAR_CONTACTS, found)
+
 fun t(key: K, a: Any, b: Any, c: Any): String =
     t(key).replace("%1", a.toString()).replace("%2", b.toString()).replace("%3", c.toString())
 
@@ -267,10 +275,12 @@ enum class K(val pt: String, val en: String, val es: String) {
     CALL_RECON("Reconhecimento aéreo", "Air recon", "Reconocimiento aéreo"),
     CALL_RECON_SUB("Linha %s revelada", "Row %s revealed", "Fila %s revelada"),
     CALL_RECON_CONTACTS("%s embarcações identificadas", "%s vessels identified", "%s embarcaciones identificadas"),
+    CALL_RECON_CONTACTS_ONE("%s embarcação identificada", "%s vessel identified", "%s embarcación identificada"),
     CALL_RECON_NONE("Nenhum contato na linha", "No contacts on the row", "Ningún contacto en la fila"),
     CALL_SONAR("Varredura de sonar", "Sonar sweep", "Barrido de sonar"),
     CALL_SONAR_SUB("Setor %s varrido", "Sector %s swept", "Sector %s barrido"),
     CALL_SONAR_CONTACTS("%s embarcações no setor", "%s vessels in the sector", "%s embarcaciones en el sector"),
+    CALL_SONAR_CONTACTS_ONE("%s embarcação no setor", "%s vessel in the sector", "%s embarcación en el sector"),
     CALL_SONAR_NONE("Setor sem contato", "No contact in the sector", "Sector sin contacto"),
     CALL_SCAN_FAIL("Varredura falhou", "Sweep failed", "Barrido fallido"),
     CALL_SCAN_FAIL_SUB("Cortina de fumaça inimiga", "Enemy smoke screen", "Cortina de humo enemiga"),
