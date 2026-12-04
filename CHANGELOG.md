@@ -9,6 +9,20 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.50.0] — 2026-12-04 · Opção "Música na batalha" nos Ajustes (#170)
+
+App 0.50.0 (versionCode 155). Refs #170. **Sem dependência nova, sem mudança no servidor.**
+
+### Adicionado
+- **#170:** em Ajustes, abaixo de "Trilha sonora", a escolha **Música na batalha**: **Combate** (padrão, trilha
+  própria da partida e variante intensa no último navio, como antes) ou **Tema do menu** (a faixa do deque continua
+  no posicionamento e na batalha sem recomeçar, sem variante intensa, no volume contido do combate; as ondas seguem
+  por baixo). Com a trilha desligada, a escolha fica esmaecida e nada toca. Textos PT/EN/ES.
+- Preferência só no aparelho (`music_battle`, `Profile.battleMusicIsTheme`), mantida ao sair da conta.
+- `MusicPlayer.play(track, quiet)` (Android e iOS): o volume é aplicado antes do retorno antecipado, então a faixa
+  que já toca muda de volume sem recomeçar. A escolha de faixa saiu do `App.kt` para `musicFor` (função pura).
+- `BattleMusicTest` (8 casos), caso SET-18 no `QA_TEST_PLAN`, Novidades `RN_V0500`.
+
 ## [0.49.8] — 2026-12-03 · Cartão Carreira do relatório sem textos colados (#191)
 
 App 0.49.8 (versionCode 154). Refs #191. **Sem dependência nova, sem mudança no servidor.**

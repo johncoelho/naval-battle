@@ -1,1 +1,1 @@
-Corrigido o cartao Carreira do relatorio da partida: o XP ganho e o quanto falta para a proxima patente agora aparecem separados e legiveis, inclusive em telas estreitas e com fonte grande.
+Nova opcao Musica na batalha nos Ajustes: Combate, a trilha propria da partida (padrao), ou Tema do menu, que continua a mesma musica do menu durante a batalha, mais baixa para os tiros ficarem a frente.

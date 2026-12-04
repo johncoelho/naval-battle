@@ -727,6 +727,11 @@ enum class K(val pt: String, val en: String, val es: String) {
 
     // ---------------------------------------------------------------- novidades
     RELEASE_NOTES_TITLE("Novidades", "What's new", "Novedades"),
+    RN_V0500(
+        "Nova opção Música na batalha nos Ajustes: Combate, a trilha própria da partida (padrão), ou Tema do menu, que continua a mesma música do menu durante a batalha, mais baixa para os tiros ficarem à frente.",
+        "New Battle music option in Settings: Combat, the match's own soundtrack (default), or Menu theme, which keeps the menu music playing during the battle, quieter so the shots stay up front.",
+        "Nueva opción Música en la batalla en Ajustes: Combate, la banda sonora propia de la partida (predeterminada), o Tema del menú, que mantiene la misma música del menú durante la batalla, más baja para que los disparos se oigan por encima."
+    ),
     RN_V0490(
         "Preparação interna para um novo jeito de jogar com amigos, sem mudança no jogo por enquanto. As partidas, a loja e o ranking seguem iguais.",
         "Internal groundwork for a new way to play with friends, with no change to the game for now. Matches, the store and the ranking stay the same.",
