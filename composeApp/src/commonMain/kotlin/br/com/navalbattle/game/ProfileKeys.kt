@@ -33,6 +33,8 @@ internal object ProfileKeys {
     const val K_REFRESH = "refresh"
     const val K_MUSIC = "music"
     const val K_SFX = "sfx"
+    /** "Música na batalha" (#170): 0 = Combate (padrão), 1 = Tema do menu. Do aparelho. */
+    const val K_MUSIC_BATTLE = "music_battle"
     const val K_CURRENCY_TIP = "currency_tip_seen"
     const val K_REMINDER = "daily_reminder"
     const val K_LAST_OPEN_DAY = "last_open_day"
@@ -103,7 +105,7 @@ internal object ProfileKeys {
 
     /** O que fica como inteiro ao voltar a convidado. */
     val KEEP_INTS: List<String> = listOf(
-        K_MUSIC, K_SFX, K_REMINDER, K_THEME_TRACK, K_CURRENCY_TIP, K_GUIDED_DONE, K_WELCOME_DONE,
+        K_MUSIC, K_MUSIC_BATTLE, K_SFX, K_REMINDER, K_THEME_TRACK, K_CURRENCY_TIP, K_GUIDED_DONE, K_WELCOME_DONE,
         K_LAST_OPEN_DAY, K_RETURN_NOTICE_DAY, K_RETURN_BONUS_DAY, K_RETURN_PENDING_DAY,
         K_FEEDBACK_OPT_OUT, K_FEEDBACK_NEXT_AT, K_QUICK_OFFER, K_ACCEPT_INVITES, K_FRIEND_ONLINE_PUSH,
         REVIEW_ASK_COUNT, REVIEW_WIN_STREAK, HOOK_FIRST_BOT_SEEN, FUNNEL_FIRST_MATCH, LAUNCH_NOTICE_GUEST,

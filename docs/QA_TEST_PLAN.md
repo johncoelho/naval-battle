@@ -831,6 +831,7 @@ Regras confirmadas pelo John no chat em 23/11/2026: uma tentativa por dia, sem r
 | ID | P | Passos | Esperado |
 |---|---|---|---|
 | SET-01 | P1 | Trilha e efeitos | Toggles separados funcionam na hora |
+| SET-18 | P1 | Ajustes → "Música na batalha" (#170), no Android e no iPhone: (a) padrão; (b) Tema do menu, menu → posicionamento → batalha; (c) Tema do menu com um lado em 1 navio; (d) Combate com 1 navio; (e) trilha desligada; (f) segundo plano e volta na batalha; (g) fechar e reabrir; (h) PT, EN, ES | (a) Combate selecionado e trilha de combate com ondas, como antes; (b) a mesma faixa continua sem recomeçar nem silêncio e abaixa na batalha (tiros e alarmes audíveis por cima), ondas por baixo; (c) a música não muda; (d) entra a intensa; (e) silêncio nas duas opções e a escolha fica esmaecida; (f) para e retoma nas duas opções; (g) a opção persiste; (h) textos traduzidos, sem corte |
 | SET-02 | P1 | Idioma EN e ES | Todas as telas visitadas trocam na hora, sem texto cortado; voltar para PT |
 | SET-08 | P1 | Instalação nova (sem dados) com o aparelho em **English**; abrir o jogo (#131) | Menu, Ajustes e telas em EN; chip EN selecionado em Ajustes → Idioma |
 | SET-09 | P1 | Instalação nova com o aparelho em **Español (México)**; depois repetir com **Español (Latinoamérica, es-419)** | Tudo em ES; chip ES selecionado |

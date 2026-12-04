@@ -75,15 +75,22 @@ actual class MusicPlayer actual constructor() {
         }
     }
 
-    actual fun play(track: Music) {
+    actual fun play(track: Music, quiet: Boolean) {
+        // "quiet" usa o volume do combate (#170: tema do menu na batalha); aplicado antes do
+        // retorno antecipado, para a faixa que já toca mudar de volume sem recomeçar
+        val volume = if (quiet) Music.BATTLE.volume() else track.volume()
         // o estado de "tocando" é o nosso próprio, não o do AVAudioPlayer — evita
         // depender de mais um nome de propriedade incerto no binding
-        if (current == track) return
+        if (current == track) {
+            players[track]?.volume = volume
+            return
+        }
         // entre as duas faixas de combate, a nova segue do mesmo ponto do compasso
         val resumeAt = if (current?.isBattle() == true && track.isBattle()) players[current]?.currentTime ?: 0.0 else 0.0
         players[current]?.stop()
         val player = players[track] ?: return
         current = track
+        player.volume = volume
         player.currentTime = resumeAt
         player.play()
     }

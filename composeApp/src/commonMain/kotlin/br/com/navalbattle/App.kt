@@ -28,8 +28,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import br.com.navalbattle.audio.AppForeground
-import br.com.navalbattle.audio.Music
 import br.com.navalbattle.audio.MusicPlayer
+import br.com.navalbattle.audio.musicFor
 import br.com.navalbattle.audio.THEME_PLAYLIST
 import br.com.navalbattle.data.BuyOutcome
 import br.com.navalbattle.data.Funnel
@@ -4330,21 +4330,18 @@ fun App() {
     val theme = remember { THEME_PLAYLIST[profile.rollThemeTrack(THEME_PLAYLIST.size)] }
 
     // a trilha acompanha a tela: tema no deque, faixa de combate na batalha (com o mar
-    // por baixo), e a variante intensa quando algum lado fica com um navio só
+    // por baixo), e a variante intensa quando algum lado fica com um navio só. Com
+    // "Música na batalha" = Tema do menu (#170), o tema continua, mais baixo (ver musicFor)
     val inBattle = state.screen == Screen.BATTLE
     val lastStand = inBattle && state.match?.lastStand == true
-    LaunchedEffect(state.screen, state.musicOn, AppForeground.active, lastStand) {
+    val battleTheme = profile.battleMusicIsTheme
+    LaunchedEffect(state.screen, state.musicOn, AppForeground.active, lastStand, battleTheme) {
         profile.setMusic(state.musicOn)
         if (!state.musicOn || !AppForeground.active) {
             music.stop()
         } else {
-            music.play(
-                when {
-                    lastStand -> Music.BATTLE_INTENSE
-                    inBattle -> Music.BATTLE
-                    else -> theme
-                }
-            )
+            val cue = musicFor(inBattle, lastStand, battleTheme, theme)
+            music.play(cue.track, cue.quiet)
             music.ambient(inBattle)
         }
     }

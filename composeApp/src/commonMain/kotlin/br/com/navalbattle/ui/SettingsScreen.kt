@@ -73,7 +73,25 @@ fun SettingsScreen(state: AppState) {
                 label = t(K.SETTINGS_MUSIC),
                 on = state.musicOn
             ) { state.musicOn = !state.musicOn }
-            Gap(8)
+            // "Música na batalha" (#170): só vale com a trilha ligada; desligada, fica esmaecida
+            Gap(10)
+            HudLabel(t(K.SETTINGS_BATTLE_MUSIC), if (state.musicOn) Naval.ink else Naval.muted)
+            Gap(6)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeChip(
+                    label = t(K.SETTINGS_BATTLE_MUSIC_COMBAT),
+                    selected = state.musicOn && !profile.battleMusicIsTheme,
+                    enabled = state.musicOn,
+                    modifier = Modifier.weight(1f)
+                ) { profile.setBattleMusicTheme(false) }
+                ModeChip(
+                    label = t(K.SETTINGS_BATTLE_MUSIC_THEME),
+                    selected = state.musicOn && profile.battleMusicIsTheme,
+                    enabled = state.musicOn,
+                    modifier = Modifier.weight(1f)
+                ) { profile.setBattleMusicTheme(true) }
+            }
+            Gap(10)
             SettingsToggleRow(
                 label = t(K.SETTINGS_SFX),
                 on = profile.sfxOn

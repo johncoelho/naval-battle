@@ -32,15 +32,48 @@ internal fun Music.isBattle() = this == Music.BATTLE || this == Music.BATTLE_INT
 /** Faixas do deque de comando, na ordem do rodízio. */
 val THEME_PLAYLIST = listOf(Music.THEME_1, Music.THEME_2, Music.THEME_3)
 
+/** Faixa a tocar e se vai no volume contido do combate ([MusicPlayer.play]). */
+data class MusicCue(val track: Music, val quiet: Boolean = false)
+
+/**
+ * Qual faixa toca (#170). Fora da batalha (deque, posicionamento) é sempre o [theme] da
+ * sessão. Na batalha, com "Música na batalha" = Combate (padrão), toca [Music.BATTLE] e a
+ * variante intensa quando algum lado fica com um navio só ([lastStand]); com "Tema do
+ * menu" ([battleTheme]), a mesma faixa do deque continua, sem reiniciar e sem variante
+ * intensa, no volume do combate para os tiros e alarmes ficarem à frente.
+ */
+fun musicFor(inBattle: Boolean, lastStand: Boolean, battleTheme: Boolean, theme: Music): MusicCue = when {
+    !inBattle -> MusicCue(theme)
+    battleTheme -> MusicCue(theme, quiet = true)
+    lastStand -> MusicCue(Music.BATTLE_INTENSE)
+    else -> MusicCue(Music.BATTLE)
+}
+
+/**
+ * Preferência "Música na batalha" (#170) como gravada no aparelho: 0 = Combate (padrão,
+ * também quando a chave nunca foi gravada), 1 = Tema do menu. Valor desconhecido vale Combate.
+ */
+internal object BattleMusicPref {
+    const val COMBAT = 0
+    const val THEME = 1
+
+    fun isTheme(stored: Int): Boolean = stored == THEME
+
+    fun encode(theme: Boolean): Int = if (theme) THEME else COMBAT
+}
+
 /**
  * Trilha de fundo em laço. Trocar de faixa faz a transição sozinho; [stop] silencia
  * sem soltar os recursos, para o comandante poder ligar de novo no menu.
  *
  * [ambient] liga a segunda camada — ondas, casco rangendo e um ping de sonar de vez em
  * quando — que toca por baixo da música no combate. [stop] desliga as duas.
+ *
+ * [play] com `quiet` toca a faixa no volume contido do combate (#170: tema do menu na
+ * batalha). Pedir a faixa que já toca só ajusta o volume, sem recomeçar.
  */
 expect class MusicPlayer() {
-    fun play(track: Music)
+    fun play(track: Music, quiet: Boolean = false)
     fun ambient(on: Boolean)
     fun stop()
     fun release()

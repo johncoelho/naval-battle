@@ -421,7 +421,8 @@ pula as já compradas, as inclusas e as exclusivas do passe.
 ### Configurações
 
 Tela própria (`ui/SettingsScreen.kt`, ícone de engrenagem no menu): trilha sonora e
-efeitos sonoros com toggles separados, a seção **Online** ("Disponível para partida
+efeitos sonoros com toggles separados, a escolha **Música na batalha** (Combate, padrão, ou Tema do
+menu, que mantém a faixa do deque na partida em volume de combate; #170), a seção **Online** ("Disponível para partida
 rápida", o tipo aceito: Casual, Ranqueada ou Ambas, "Receber convites de amigos" e
 "Avisar quando um amigo ficar online") e o seletor de idioma — que saiu do
 Perfil para não ficar duplicado. Cor do oceano, espessura da grade, cor do alvo e notificações push
@@ -955,6 +956,8 @@ detectados por análise de envelope), fusão cruzada de 1 s na emenda e volume n
   **sintetizada do zero** por [tools/audio/synth-battle.js](tools/audio/synth-battle.js) —
   sem samples, sem licença de terceiros. A intensa (semicolcheias, caixa, trêmulo agudo)
   entra quando algum lado fica com um navio só e continua do mesmo ponto do compasso.
+  Com "Música na batalha" = Tema do menu, a faixa do deque segue na partida, no volume do
+  combate e sem a variante intensa (escolha da faixa em `musicFor`, `audio/MusicPlayer.kt`).
 - `ambient_sea.ogg` — camada do mar por baixo da música no combate (ondas, casco rangendo,
   um ping de sonar por volta dos 22 s), sintetizada pelo mesmo script. A opção de trilha
   nos Ajustes desliga as duas camadas; os efeitos de tiro seguem.

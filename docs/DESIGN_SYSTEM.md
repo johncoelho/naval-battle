@@ -281,4 +281,9 @@ Efeitos com três variantes sorteadas e afinação aleatória no tiro na água (
 frequente, e repetição cansa). Alarme de bordo só quando a **sua** frota é atingida — é a
 diferença que informa quem levou o tiro. Trilha em laço, mais baixa no combate.
 
+**Música na batalha** (Ajustes, abaixo de "Trilha sonora", #170): par de `ModeChip` Combate
+(padrão, trilha própria da partida com a variante intensa no último navio) e Tema do menu (a faixa
+do deque continua sem recomeçar, sem variante intensa, no mesmo volume contido do combate para os
+tiros ficarem à frente). Com a trilha desligada, rótulo e chips ficam esmaecidos e inativos.
+
 Detalhes de licença e produção no [README](../README.md#créditos-de-áudio).

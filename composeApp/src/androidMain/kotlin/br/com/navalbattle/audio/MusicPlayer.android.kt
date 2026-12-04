@@ -38,8 +38,14 @@ actual class MusicPlayer actual constructor() {
         )
     }
 
-    actual fun play(track: Music) {
-        if (current == track && player?.isPlaying == true) return
+    actual fun play(track: Music, quiet: Boolean) {
+        // "quiet" usa o volume do combate (#170: tema do menu na batalha); aplicado antes do
+        // retorno antecipado, para a faixa que já toca mudar de volume sem recomeçar
+        val volume = if (quiet) volumeOf(Music.BATTLE) else volumeOf(track)
+        if (current == track && player?.isPlaying == true) {
+            player?.setVolume(volume, volume)
+            return
+        }
         // entre as duas faixas de combate, a nova segue do mesmo ponto do compasso
         val resumeAt = if (current?.isBattle() == true && track.isBattle()) {
             runCatching { player?.currentPosition }.getOrNull() ?: 0
@@ -48,7 +54,7 @@ actual class MusicPlayer actual constructor() {
         current = track
         player = create(resOf(track))?.apply {
             isLooping = true
-            setVolume(volumeOf(track), volumeOf(track))
+            setVolume(volume, volume)
             if (resumeAt > 0) seekTo(resumeAt)
             start()
         }

@@ -3,6 +3,7 @@ package br.com.navalbattle.game
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import br.com.navalbattle.audio.BattleMusicPref
 import br.com.navalbattle.data.CloudProfile
 import br.com.navalbattle.data.Prefs
 import br.com.navalbattle.data.Session
@@ -35,6 +36,7 @@ import br.com.navalbattle.game.ProfileKeys.K_LAST_MODE
 import br.com.navalbattle.game.ProfileKeys.K_LAST_OPEN_DAY
 import br.com.navalbattle.game.ProfileKeys.K_MATCHES
 import br.com.navalbattle.game.ProfileKeys.K_MUSIC
+import br.com.navalbattle.game.ProfileKeys.K_MUSIC_BATTLE
 import br.com.navalbattle.game.ProfileKeys.K_NAME
 import br.com.navalbattle.game.ProfileKeys.K_ONLINE_REWARDS
 import br.com.navalbattle.game.ProfileKeys.K_OWNED
@@ -348,6 +350,19 @@ class Profile(private val prefs: Prefs) {
     fun setMusic(on: Boolean) {
         musicOn = on
         prefs.putInt(K_MUSIC, if (on) 1 else 0)
+    }
+
+    /**
+     * "Música na batalha" (#170): `false` = Combate (padrão, trilha própria da batalha),
+     * `true` = Tema do menu (a faixa do deque continua na partida). Fica no aparelho, não
+     * viaja para a nuvem; estado observável para os Ajustes redesenharem ao tocar.
+     */
+    var battleMusicIsTheme by mutableStateOf(BattleMusicPref.isTheme(prefs.getInt(K_MUSIC_BATTLE, BattleMusicPref.COMBAT)))
+        private set
+
+    fun setBattleMusicTheme(theme: Boolean) {
+        battleMusicIsTheme = theme
+        prefs.putInt(K_MUSIC_BATTLE, BattleMusicPref.encode(theme))
     }
 
     /**
