@@ -175,6 +175,7 @@ Telas grandes: AVD Pixel Tablet e Pixel 9 Pro Fold (API 36), mais o QA01 em retr
 | IA-06 | P1 | Cartucho avulso comprado (ver LOJA-03) | Libera um uso mesmo em recarga e some depois |
 | IA-07 | P2 | Sons e trilha | Tocam; respeitam os toggles de Ajustes |
 | IA-08 | P1 | Fim de partida contra a IA, vitória e derrota (#188) | Sem Carta da batalha, igual a antes: manchete, estatísticas da partida e carreira |
+| IA-09 | P2 | Relatório (treino contra a IA e online/adversário virtual) → cartão Carreira, em PT, EN e ES; repetir em 320 e 360 dp de largura e com fonte do sistema 1,3x, de preferência em patente de nome longo (Capitão de Mar e Guerra, Lieutenant Commander, Capitán de Corbeta) e na patente máxima (#191) | "+N nesta partida" e "Faltam N XP para …" (ou "Carreira completa") nunca se tocam: lado a lado com vão ou um embaixo do outro, inteiros, sem corte nem reticências. Patente e total de XP na linha de cima também; barra e linha de promoção como antes |
 
 ### 6x. iPhone no simulador do CI (`ios-qa.yml`, #116)
 

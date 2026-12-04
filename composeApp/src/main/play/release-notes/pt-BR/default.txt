@@ -1,1 +1,1 @@
-Corrigido o rotulo da sua frota no relatorio da partida contra o adversario virtual: agora aparece "Sua frota" (em ingles "Your fleet", em espanhol "Tu flota") em vez de um texto sem sentido. Ajustes internos nos testes automaticos da loja da Apple.
+Corrigido o cartao Carreira do relatorio da partida: o XP ganho e o quanto falta para a proxima patente agora aparecem separados e legiveis, inclusive em telas estreitas e com fonte grande.

@@ -9,6 +9,16 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.49.8] — 2026-12-03 · Cartão Carreira do relatório sem textos colados (#191)
+
+App 0.49.8 (versionCode 154). Refs #191. **Sem dependência nova, sem mudança no servidor.**
+
+### Corrigido
+- **#191:** no relatório da partida (solo e online/bot), o ganho de XP e o "falta para a próxima patente" saíam
+  colados ("+173 NESTA PARTIDAFALTAM…"). As duas linhas do cartão Carreira (essa e a de patente x total de XP)
+  ficam lado a lado só quando cabem com 12 dp de vão; senão o segundo texto desce inteiro (`CareerLine`).
+- `CareerPanelLayoutTest` (trava no fonte, sem biblioteca nova) e caso IA-09 no `QA_TEST_PLAN`.
+
 ## [0.49.7] — 2026-12-02 · Rótulo "Sua frota" contra o bot e ensaio iOS do Passe (#189, #167)
 
 App 0.49.7 (versionCode 153). Refs #189, #167. **Sem dependência nova, sem mudança no servidor.** Um commit por item.
