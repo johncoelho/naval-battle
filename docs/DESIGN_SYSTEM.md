@@ -204,6 +204,9 @@ o resto em `inkSoft` (sem `danger`: é casual). A página `site/j/` repete as co
   que reserva 56 dp do anúncio e 200 dp mínimos para a frota própria. O posicionamento usa
   `placementBoardSideDp` (o Confirmar nunca sai da tela). Painéis de popup e de confirmação (sair, falas)
   usam `navalPanelWidth()`.
+- **Dica das habilidades** (batalha Tática, #195): legenda de ação nunca é item de lista que rola. No empilhado vai
+  abaixo da faixa de frota e habilidades, na largura toda (`HudLabel`, `muted`; `amberStrong` com a mira armada); no
+  lado a lado fica presa abaixo da lista. Reserva da faixa: 360 dp no celular (dica em até 2 linhas), 340 dp nos demais.
 - **Área segura**: `Modifier.navalSafeArea()` em todo contêiner de tela ou de véu de popup (barras do
   sistema + recorte da câmera, **sem o teclado**: o Android e o iOS já sobem a tela). O véu e o fundo vão até
   a borda; só o conteúdo recua.

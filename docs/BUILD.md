@@ -38,7 +38,7 @@ O R8 está ligado no release e quebra só lá (#37). Para conferir antes de publ
 
 ```bash
 # troca temporária do applicationId para .preview, como no APK de prévia (nunca git checkout --)
-sed -i 's/applicationId = "aigamesfactory.navalbattleclassic"/&.preview/' composeApp/build.gradle.kts
+sed -i 's/applicationId = "aigamesfactory.navalbattleclassic"/applicationId = "aigamesfactory.navalbattleclassic.preview"/' composeApp/build.gradle.kts
 ./gradlew :composeApp:assembleRelease -PqaSign
 # desfaz a troca e instala o APK:
 sed -i 's/applicationId = "aigamesfactory.navalbattleclassic.preview"/applicationId = "aigamesfactory.navalbattleclassic"/' composeApp/build.gradle.kts

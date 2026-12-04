@@ -9,6 +9,24 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.50.1] — 2026-12-04 · Batalha Tática: dica inteira e aviso no singular (#195, #196)
+
+App 0.50.1 (versionCode 156). Refs #195, #196. **Sem dependência nova, sem mudança no servidor.** Um commit por item.
+
+### Corrigido
+- **#195:** a dica abaixo das habilidades saía cortada no iPhone 16 Plus em EN e ES: era o último item da coluna de
+  habilidades, que rola, e em meia largura passava de 2 linhas, com 1 reservada. A dica (`AbilityHint`) saiu da
+  rolagem: no layout empilhado fica abaixo da faixa de frota e habilidades, na largura toda; no lado a lado, presa
+  abaixo da lista. No celular a faixa passa a reservar 360 dp (`PHONE_ABILITY_STRIP_MIN_DP`), então o alvo cede até
+  20 dp quando falta altura, com o mesmo piso de 250 dp; tablet e dobrável seguem com 340 dp. A instrução de mira usa
+  o mesmo lugar. Caso novo em `BoardLayoutTest`; BIG-12 no `QA_TEST_PLAN`.
+- **#196:** sonar e reconhecimento aéreo com exatamente 1 contato diziam "1 embarcações no setor", "1 vessels…" e
+  "1 embarcaciones…". Chaves `CALL_SONAR_CONTACTS_ONE` e `CALL_RECON_CONTACTS_ONE` nos três idiomas, escolhidas por
+  `tSonarContacts` e `tReconContacts`; 2 ou mais e nenhum contato seguem como antes. `ScanTextTest` e caso IA-10.
+
+### Documentação
+- `docs/BUILD.md`: o `sed` do APK `.preview` gerava `"…".preview` (build quebrado); agora troca o texto entre aspas.
+
 ## [Sem versão do app] — 2026-12-04 · Capturas EN/ES da App Store geradas no CI (#192)
 
 Só CI, alvo de teste de UI, ferramentas e documentação; **sem versão do app, sem mudança no `composeApp/`, sem

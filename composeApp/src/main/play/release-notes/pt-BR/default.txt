@@ -1,1 +1,1 @@
-Nova opcao Musica na batalha nos Ajustes: Combate, a trilha propria da partida (padrao), ou Tema do menu, que continua a mesma musica do menu durante a batalha, mais baixa para os tiros ficarem a frente.
+Correcoes na batalha Tatica: a dica abaixo das habilidades agora aparece inteira no celular, nos tres idiomas. O aviso do sonar e do reconhecimento aereo com um unico contato passa a falar no singular.
