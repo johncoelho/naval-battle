@@ -257,6 +257,10 @@ Nenhuma frase nasce dentro de uma tela. Todo texto entra como chave em `i18n/Str
 com português, inglês e espanhol na mesma linha — se a frase muda, as três mudam juntas.
 Na tela se usa `t(K.CHAVE)`, e `t(K.CHAVE, valor)` quando há um número ou nome no meio.
 
+Dois textos nas pontas da mesma linha nunca vão numa `Row` com `SpaceBetween` sem peso nem vão: em
+tela estreita, fonte ampliada ou língua mais longa eles se encostam. Use `FlowRow` com vão mínimo de
+12 dp, para o segundo descer inteiro quando não couber (`CareerLine` no relatório, #191).
+
 Traduzir é parte de criar a tela, não uma etapa posterior: tela nova sem as três versões
 é tela pela metade.
 

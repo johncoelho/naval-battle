@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import br.com.navalbattle.AppState
 import br.com.navalbattle.OnlineAwardUi
@@ -768,7 +771,7 @@ private fun CareerPanel(state: AppState, a: Award) {
             .border(1.dp, if (a.rankUp != null) Naval.amber else Naval.line)
             .padding(14.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        CareerLine {
             Text(profile.rank.label.uppercase(), style = NavalType.title, color = Naval.amberStrong)
             Text("${profile.xp} XP", style = NavalType.mono, color = Naval.inkSoft)
         }
@@ -791,7 +794,7 @@ private fun CareerPanel(state: AppState, a: Award) {
             Box(Modifier.fillMaxWidth(before).height(10.dp).background(Naval.amber))
         }
         Gap(8)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        CareerLine {
             HudLabel(t(K.RESULT_XP_THIS_MATCH, a.xp), Naval.greenBright)
             HudLabel(
                 if (next == null) t(K.PROFILE_CAREER_DONE)
@@ -804,6 +807,32 @@ private fun CareerPanel(state: AppState, a: Award) {
             Text(t(K.RESULT_PROMOTED, r.label).uppercase(), style = NavalType.mono, color = Naval.amberStrong)
         }
     }
+}
+
+/**
+ * Textos nas pontas, com 12 dp reservados entre eles: o `spacing` entra na conta da quebra do
+ * `FlowRow`, e o `SpaceBetween` só posiciona (#191).
+ */
+private object CareerSpread : Arrangement.Horizontal {
+    override val spacing = 12.dp
+
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) {
+        with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
+    }
+}
+
+/**
+ * Linha do cartão Carreira com um texto em cada ponta (#191): lado a lado só quando os dois cabem
+ * com o vão; senão o segundo desce inteiro para a linha de baixo. Numa `Row` sem peso os textos
+ * longos se encostavam.
+ */
+@Composable
+private fun CareerLine(content: @Composable () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = CareerSpread,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) { content() }
 }
 
 /** A frota no fim do combate: quem voltou e quem ficou no mar, com a arte de bordo. */
