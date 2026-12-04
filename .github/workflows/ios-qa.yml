@@ -370,12 +370,20 @@ jobs:
             local ok=0
             AGORA=$(xcrun simctl get_app_container "$UDID" "$APP_ID" data 2>/dev/null || true)
             echo "depois do teste: contêiner ${AGORA##*/} (semeado: ${APPDATA##*/})"
-            if [ "$AGORA" != "$APPDATA" ]; then
-              echo "::error::o contêiner de dados mudou durante o teste (${APPDATA##*/} -> ${AGORA##*/})."
+            # o xcodebuild reinstala o app e o simulador move os dados para um contêiner de UUID novo (run 47415605495):
+            # a prova vale para o contêiner ATUAL, que tem de trazer a semeadura inteira (lang, welcome_done, funil).
+            if [ -z "$AGORA" ]; then
+              echo "::error::app sem contêiner de dados depois do teste."
               ok=1
-              [ -n "$AGORA" ] && PLIST="$AGORA/Library/Preferences/$APP_ID.plist"
+            elif [ "$AGORA" != "$APPDATA" ]; then
+              echo "contêiner trocado na reinstalação do xcodebuild; conferindo o atual."
+              PLIST="$AGORA/Library/Preferences/$APP_ID.plist"
             fi
             xcrun simctl shutdown "$UDID" || true
+            v=$(plutil -extract lang raw -o - "$PLIST" 2>/dev/null || echo "?")
+            [ "$v" = "$LANG_APP" ] || { echo "::error::lang = $v depois do teste (esperado $LANG_APP): a semeadura não estava no contêiner."; ok=1; }
+            v=$(plutil -extract welcome_done raw -o - "$PLIST" 2>/dev/null || echo "?")
+            [ "$v" = "1" ] || [ "$v" = "true" ] || { echo "::error::welcome_done = $v depois do teste: a semeadura não estava no contêiner."; ok=1; }
             for k in funnel_open_first funnel_open_welcome funnel_open_login funnel_open_guest_match funnel_device_internal; do
               v=$(plutil -extract "$k" raw -o - "$PLIST" 2>/dev/null || echo "?")
               if [ "$v" != "1" ]; then echo "::error::$k = $v depois do teste (esperado 1): o app pode ter mandado contador anônimo."; ok=1; fi
@@ -391,6 +399,7 @@ jobs:
           for par in "en-US en en_US en" "es-MX es-MX es_MX es"; do
             set -- $par
             IDIOMA=$1
+            LANG_APP=$4
             mkdir -p "$OUT/$IDIOMA" "$DIAG/$IDIOMA"
             for tentativa in 1 2; do
               rm -f "$OUT/$IDIOMA"/*.png
