@@ -338,20 +338,44 @@ jobs:
               echo "::error::Contêiner de dados não existe depois de instalar; o app não é aberto para criá-lo (contadores anônimos)."
               return 1
             fi
-            PLIST="$APPDATA/Library/Preferences/$APP_ID.plist"
             xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$1"
             xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$2"
-            # desliga para o cfprefsd não segurar a versão antiga do plist
-            xcrun simctl shutdown "$UDID"
-            python3 tools/ios-qa/semear-capturas-loja.py "$PLIST" "$3" || return 1
-            xcrun simctl boot "$UDID"
-            xcrun simctl bootstatus "$UDID" -b
-            xcrun simctl status_bar "$UDID" override $STATUS_BAR
+            # Semeia com o simulador desligado (o cfprefsd não segura a versão antiga) e, DEPOIS do boot e ANTES de
+            # abrir o app, prova que o plist semeado está no contêiner atual. No 1o idioma da run 47404853867 o plist
+            # não estava lá depois do teste: aqui isso para antes de qualquer abertura.
+            for p in 1 2; do
+              PLIST="$APPDATA/Library/Preferences/$APP_ID.plist"
+              xcrun simctl shutdown "$UDID" || true
+              python3 tools/ios-qa/semear-capturas-loja.py "$PLIST" "$3" || return 1
+              xcrun simctl boot "$UDID"
+              xcrun simctl bootstatus "$UDID" -b
+              sleep 30  # o simulador assenta antes do 1o launch ("background assertion" no 1o idioma da run 1)
+              AGORA=$(xcrun simctl get_app_container "$UDID" "$APP_ID" data 2>/dev/null || true)
+              F=$(plutil -extract funnel_open_first raw -o - "$PLIST" 2>/dev/null || echo "?")
+              I=$(plutil -extract funnel_device_internal raw -o - "$PLIST" 2>/dev/null || echo "?")
+              echo "preparo $p: contêiner antes=${APPDATA##*/} depois=${AGORA##*/} funnel_open_first=$F funnel_device_internal=$I"
+              if [ -n "$AGORA" ] && [ "$AGORA" = "$APPDATA" ] && [ "$F" = "1" ] && [ "$I" = "1" ]; then
+                xcrun simctl status_bar "$UDID" override $STATUS_BAR
+                return 0
+              fi
+              echo "::warning::plist semeado ausente ou contêiner trocado depois do boot (preparo $p); o app não foi aberto, semeando de novo."
+              [ -n "$AGORA" ] && [ -d "$AGORA" ] || return 1
+              APPDATA="$AGORA"
+            done
+            echo "::error::o plist semeado não ficou no contêiner do app depois do boot; o app não foi aberto."
+            return 1
           }
 
           provar_sem_envio() {  # funil anônimo intacto e nenhuma conta no plist depois do teste
-            xcrun simctl shutdown "$UDID" || true
             local ok=0
+            AGORA=$(xcrun simctl get_app_container "$UDID" "$APP_ID" data 2>/dev/null || true)
+            echo "depois do teste: contêiner ${AGORA##*/} (semeado: ${APPDATA##*/})"
+            if [ "$AGORA" != "$APPDATA" ]; then
+              echo "::error::o contêiner de dados mudou durante o teste (${APPDATA##*/} -> ${AGORA##*/})."
+              ok=1
+              [ -n "$AGORA" ] && PLIST="$AGORA/Library/Preferences/$APP_ID.plist"
+            fi
+            xcrun simctl shutdown "$UDID" || true
             for k in funnel_open_first funnel_open_welcome funnel_open_login funnel_open_guest_match funnel_device_internal; do
               v=$(plutil -extract "$k" raw -o - "$PLIST" 2>/dev/null || echo "?")
               if [ "$v" != "1" ]; then echo "::error::$k = $v depois do teste (esperado 1): o app pode ter mandado contador anônimo."; ok=1; fi

@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import ImageIO
 
 /// Capturas de iPhone da App Store em en-US e es-MX (#192). Roda só no CI (`ios-qa.yml`, modo `capturas-loja`), pelo
 /// esquema `iosApp-Shots` e o plano `iosApp-Capturas.xctestplan`, num iPhone 16 Plus (1290x2796).
@@ -531,17 +532,26 @@ final class AppStoreShotsUITests: XCTestCase {
         return ok
     }
 
-    /// Redesenha num contexto opaco: PNG RGB, sem alfa, no tamanho em pixels da tela.
+    /// Redesenha num bitmap RGB sem alfa (`noneSkipLast`) e grava PNG pelo ImageIO: o `pngData()` do
+    /// `UIGraphicsImageRenderer` opaco ainda saía RGBA (run 47404853867). Tamanho em pixels da tela.
     private func semAlfa(_ img: UIImage) -> Data {
-        let fmt = UIGraphicsImageRendererFormat()
-        fmt.opaque = true
-        fmt.scale = img.scale
-        let r = UIGraphicsImageRenderer(size: img.size, format: fmt)
-        return r.pngData { ctx in
-            UIColor.black.setFill()
-            ctx.fill(CGRect(origin: .zero, size: img.size))
-            img.draw(in: CGRect(origin: .zero, size: img.size))
+        guard let cg = img.cgImage else { return img.pngData() ?? Data() }
+        let w = cg.width, h = cg.height
+        let cor = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: cor,
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return img.pngData() ?? Data() }
+        ctx.setFillColor(UIColor.black.cgColor)
+        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let opaca = ctx.makeImage() else { return img.pngData() ?? Data() }
+        let dados = NSMutableData()
+        guard let destino = CGImageDestinationCreateWithData(dados as CFMutableData, "public.png" as CFString, 1, nil) else {
+            return img.pngData() ?? Data()
         }
+        CGImageDestinationAddImage(destino, opaca, nil)
+        guard CGImageDestinationFinalize(destino) else { return img.pngData() ?? Data() }
+        print("CAPLOJA png \(w)x\(h) alfa=\(opaca.alphaInfo.rawValue)")
+        return dados as Data
     }
 
     private func anotar(_ linha: String) {
