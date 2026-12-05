@@ -231,4 +231,26 @@ class BoardLayoutTest {
         assertEquals(BoardArrangement.STACKED, boardLayout(820f, 900f).arrangement)
         assertEquals(BoardArrangement.SIDE_BY_SIDE, boardLayout(1280f, 800f).arrangement)
     }
+
+    @Test
+    fun taticoCelularBaixoComFonteGrandeDeixaUmBotaoDeHabilidade() {
+        // #198: 360x640 e 320x640 dp com fonte 2x; a altura medida abaixo do topo da batalha fica ~400 dp
+        for (widthDp in listOf(360f, 320f)) {
+            val content = widthDp - 32f
+            for (area in listOf(380f, 400f, 440f)) {
+                val alvo = stackedTargetSideDp(content, area, phone = true, tactical = true, fontScale = 2f)
+                val faixa = area - alvo - BATTLE_CALLOUT_DP
+                assertTrue(faixa >= 70f * 2f, "faixa $faixa dp (largura $widthDp, area $area)")
+                assertTrue(alvo >= STACKED_MIN_TARGET_DP)
+                assertTrue(alvo <= content)
+            }
+        }
+    }
+
+    @Test
+    fun taticoCelularComFonteNormalNaoMudou() {
+        // 1x: o piso de 250 dp continua valendo quando a area comporta o botao inteiro
+        assertEquals(PHONE_TACTICAL_MIN_TARGET_DP, stackedTargetSideDp(328f, 480f, phone = true, tactical = true, fontScale = 1f))
+        assertEquals(PHONE_TACTICAL_MIN_TARGET_DP, stackedTargetSideDp(328f, 480f, phone = true, tactical = true))
+    }
 }

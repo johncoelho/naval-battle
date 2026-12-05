@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -266,7 +267,8 @@ fun BattleScreen(state: AppState, match: Match) {
                     Modifier
                         .border(1.dp, Naval.line)
                         .clickable { confirmQuit = true }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    softWrap = false
                 )
             }
             val connectionBanner: Triple<String, String, String?>? = when {
@@ -366,7 +368,7 @@ fun BattleScreen(state: AppState, match: Match) {
                     Column(Modifier.weight(1f)) {
                         // o anúncio do tiro fica acima do alvo: o tabuleiro é quadrado e deixa
                         // sobra de altura embaixo, longe do olhar
-                        Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = BATTLE_CALLOUT_DP.dp), contentAlignment = Alignment.Center) {
                             CalloutBanner(match.callout)
                         }
                         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
@@ -388,14 +390,15 @@ fun BattleScreen(state: AppState, match: Match) {
                         contentWidthDp = stackedContentWidthDp(windowWidthDp),
                         areaHeightDp = areaHeightDp,
                         phone = windowWidthDp < PHONE_MAX_WIDTH_DP,
-                        tactical = match.mode == GameMode.TACTICAL
+                        tactical = match.mode == GameMode.TACTICAL,
+                        fontScale = LocalDensity.current.fontScale
                     )
                     Column(Modifier.fillMaxSize()) {
                         targetBoard(Modifier.size(targetSide.dp).align(Alignment.CenterHorizontally))
 
                         // mensagens ficam abaixo do tabuleiro para não cobrir a ação
                         Box(
-                            Modifier.fillMaxWidth().height(56.dp),
+                            Modifier.fillMaxWidth().heightIn(min = BATTLE_CALLOUT_DP.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             CalloutBanner(match.callout)

@@ -9,6 +9,23 @@ Atualizar este arquivo é obrigatório a cada versão compilada — ver
 
 ---
 
+## [0.50.2] — 2026-12-05 · Telas de 320/360 dp com fonte grande (#198)
+
+App 0.50.2 (versionCode 157). Refs #198. **Sem dependência nova, sem mudança no servidor, só `commonMain`.**
+
+### Corrigido
+- **Batalha:** `ScreenTopBar` dava ao rótulo da esquerda e ao da direita a largura que sobrasse; com fonte 2x em
+  360 dp "TURNO 01" quebrava uma letra por linha. A esquerda agora cede (`weight`, 1 linha, reticências) e a direita não
+  quebra (`softWrap = false`); `HudLabel` ganhou `maxLines`, `softWrap` e `overflow` (padrões iguais aos de antes).
+- **Batalha Tática no celular baixo com fonte grande:** o piso de 250 dp do alvo zerava a faixa de habilidades. Em
+  `stackedTargetSideDp` o piso agora cede até sobrar um botão inteiro (70 dp × fonte), nunca abaixo de 160 dp; com
+  fonte 1x nada muda (parâmetro `fontScale`, padrão 1).
+- **Posicionamento:** o Confirmar (com Aleatório, Voltar e Desistir) fica fixo no rodapé; o que vem acima rola só
+  quando não cabe. Com folga, a legenda da frota estica como antes.
+- **Aviso de batalha** (`CalloutBanner`, "Flota en posición"): altura mínima de 56 dp (`heightIn`) em vez de fixa e
+  legenda até 2 linhas com reticências.
+- Casos novos em `BoardLayoutTest` (360x640 e 320x640, fonte 2x e 1x); BIG-14 no `QA_TEST_PLAN`.
+
 ## [0.50.1] — 2026-12-04 · Batalha Tática: dica inteira e aviso no singular (#195, #196)
 
 App 0.50.1 (versionCode 156). Refs #195, #196. **Sem dependência nova, sem mudança no servidor.** Um commit por item.

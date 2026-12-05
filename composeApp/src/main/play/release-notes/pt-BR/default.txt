@@ -1,1 +1,1 @@
-Correcoes na batalha Tatica: a dica abaixo das habilidades agora aparece inteira no celular, nos tres idiomas. O aviso do sonar e do reconhecimento aereo com um unico contato passa a falar no singular.
+Correcoes para telas pequenas com fonte grande: na batalha, o "TURNO" nao quebra mais em varias linhas e as habilidades do modo Tatico continuam visiveis; no posicionamento, o botao Confirmar fica sempre na tela; o aviso "Frota a postos" mostra a legenda inteira.

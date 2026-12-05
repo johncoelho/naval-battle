@@ -119,7 +119,13 @@ internal fun stackedContentWidthDp(widthDp: Float): Float = minOf(widthDp, STACK
  * de piso). Nunca passa de [contentWidthDp], nunca abaixo do piso
  * (a não ser que a própria largura seja menor) e nunca negativo.
  */
-fun stackedTargetSideDp(contentWidthDp: Float, areaHeightDp: Float, phone: Boolean, tactical: Boolean): Float {
+fun stackedTargetSideDp(
+    contentWidthDp: Float,
+    areaHeightDp: Float,
+    phone: Boolean,
+    tactical: Boolean,
+    fontScale: Float = 1f
+): Float {
     val content = contentWidthDp.coerceAtLeast(0f)
     if (phone) {
         // clássico: a largura útil, sem mudança. Tático (#159): o alvo cede o que for preciso para as 4 habilidades
@@ -127,7 +133,14 @@ fun stackedTargetSideDp(contentWidthDp: Float, areaHeightDp: Float, phone: Boole
         // passa do piso de celular
         if (!tactical) return content
         val fitPhone = areaHeightDp.coerceAtLeast(0f) - BATTLE_CALLOUT_DP - PHONE_ABILITY_STRIP_MIN_DP
-        return minOf(content, maxOf(fitPhone, PHONE_TACTICAL_MIN_TARGET_DP))
+        // tela baixa com fonte grande (#198): o piso de 250 dp deixava a faixa sem altura e as habilidades sumiam; o
+        // piso cede, só com fonte maior que 1x, até sobrar um botão inteiro (cresce com a fonte), nunca abaixo de STACKED_MIN_TARGET_DP
+        val stripFloor = ABILITY_FIRST_BUTTON_DP * fontScale
+        val floor = if (fontScale <= 1f) PHONE_TACTICAL_MIN_TARGET_DP else minOf(
+            PHONE_TACTICAL_MIN_TARGET_DP,
+            maxOf(areaHeightDp.coerceAtLeast(0f) - BATTLE_CALLOUT_DP - stripFloor, STACKED_MIN_TARGET_DP)
+        )
+        return minOf(content, maxOf(fitPhone, floor))
     }
     val fleetMin = FLEET_HEADER_DP + MIN_FLEET_BOARD_DP
     val stripMin = if (tactical) maxOf(fleetMin, ABILITY_STRIP_MIN_DP) else fleetMin

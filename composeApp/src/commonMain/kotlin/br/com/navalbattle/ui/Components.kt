@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -79,8 +80,18 @@ fun Modifier.navalSafeArea(): Modifier =
 fun Modifier.navalPanelWidth(): Modifier = widthIn(max = Naval.contentMaxWidth).fillMaxWidth()
 
 @Composable
-fun HudLabel(text: String, color: Color = Naval.muted, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = NavalType.monoSmall, color = color, modifier = modifier)
+fun HudLabel(
+    text: String,
+    color: Color = Naval.muted,
+    modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    overflow: TextOverflow = TextOverflow.Clip
+) {
+    Text(
+        text.uppercase(), style = NavalType.monoSmall, color = color, modifier = modifier,
+        maxLines = maxLines, softWrap = softWrap, overflow = overflow
+    )
 }
 
 @Composable
@@ -287,7 +298,10 @@ fun CalloutBanner(callout: Callout?, modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(c.main.uppercase(), style = NavalType.title, color = accent, textAlign = TextAlign.Center)
-                Text(c.sub, style = NavalType.monoSmall, color = Naval.inkSoft, textAlign = TextAlign.Center)
+                Text(
+                    c.sub, style = NavalType.monoSmall, color = Naval.inkSoft, textAlign = TextAlign.Center,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

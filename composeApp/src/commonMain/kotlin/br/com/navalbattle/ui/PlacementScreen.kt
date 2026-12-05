@@ -13,6 +13,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -119,6 +124,12 @@ fun PlacementScreen(state: AppState, match: Match, asyncFlow: AsyncPlacementHook
     // o tabuleiro respeita a altura que sobra: em tablet deitado o Confirmar não sai da tela
     val boardSide = placementBoardSideDp(maxWidth.value, maxHeight.value).dp
     Column(Modifier.fillMaxSize()) {
+    // Confirmar fica fixo no rodapé (#198): tela baixa com fonte grande empurrava os botões para fora. O que vem
+    // acima rola só quando não cabe; se cabe, a coluna ocupa a área toda e a legenda estica como antes.
+    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+    val viewportHeight = maxHeight
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxWidth().heightIn(min = viewportHeight)) {
         if (asyncFlow == null) {
             PracticeBanner(state, match)
             WalkoverBanner(state, match)
@@ -262,8 +273,20 @@ fun PlacementScreen(state: AppState, match: Match, asyncFlow: AsyncPlacementHook
             GuidedTip(step, onSkip = { state.skipGuided() }, onFinish = { state.guidedEvent(GuidedEvent.FINISHED) })
         }
         Gap(14)
-        FleetLegend(state, Modifier.fillMaxWidth().weight(1f))
+        FleetLegend(
+            state,
+            Modifier.fillMaxWidth().weight(1f).layout { measurable, c ->
+                // sem espaço sobrando a legenda ficaria com 0 dp: ela mantém a altura própria e a coluna rola
+                val p = measurable.measure(
+                    c.copy(minHeight = maxOf(c.minHeight, LEGEND_MIN_DP.dp.roundToPx()), maxHeight = Constraints.Infinity)
+                )
+                layout(p.width, p.height) { p.place(0, 0) }
+            }
+        )
         Gap(14)
+    }
+    }
+    }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryButton(t(K.RANDOM), modifier = Modifier.weight(1f)) {
@@ -387,6 +410,9 @@ private suspend fun PointerInputScope.awaitEachDrag(
         }
     }
 }
+
+/** Altura mínima da legenda da frota quando a tela é baixa e o posicionamento rola (#198). */
+private const val LEGEND_MIN_DP = 140
 
 /** "Sua frota": cada navio desenhado no tamanho relativo, com nome e casas. */
 @Composable

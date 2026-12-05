@@ -896,8 +896,12 @@ fun ScreenTopBar(left: String, right: String, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HudLabel(left, Naval.inkSoft)
-        HudLabel(right, Naval.amberStrong)
+        // o lado esquerdo cede e corta com reticências; o direito (ex.: "TURNO 01") nunca quebra (#198)
+        HudLabel(
+            left, Naval.inkSoft, Modifier.weight(1f, fill = false).padding(end = 8.dp),
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        HudLabel(right, Naval.amberStrong, softWrap = false, maxLines = 1)
     }
 }
 
